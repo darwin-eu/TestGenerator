@@ -20,7 +20,7 @@ workflow files in the \code{.github/workflows} directory. Defaults to
 }
 \value{
 Invisibly returns \code{TRUE} when the selected workflow files are
-copied successfully.
+  copied successfully.
 }
 \description{
 Copies GitHub Action workflow templates from the package's
@@ -36,4 +36,5 @@ useGithubAction(
   overwrite = TRUE
 )
 }
+
 }
