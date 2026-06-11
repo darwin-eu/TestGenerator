@@ -204,8 +204,7 @@
            schema_name
          },
          "databricks" = {
-           catalog <- Sys.getenv("DATABRICKS_WORKSPACE", "hive_metastore")
-           schema <- c(catalog = catalog, schema = schema_name)
+           schema <- c(schema = schema_name)
            DBI::dbExecute(con, paste0(
              "CREATE SCHEMA IF NOT EXISTS ",
              paste(schema, collapse = ".")
