@@ -160,20 +160,33 @@
   )
   .check_env_vars(required_vars, "Databricks")
 
-  DBI::dbConnect(
-    drv = odbc::odbc(),
-    Driver = "Databricks ODBC Driver",
-    Host = sub("^https://", "", Sys.getenv("DATABRICKS_HOST")),
-    Port = 443,
-    SSL = 1,
-    ThriftTransport = 2,
-    SparkServerType = 3,
-    AuthMech = 3,
-    HTTPPath = Sys.getenv("DATABRICKS_HTTPPATH"),
-    UID = Sys.getenv("DATABRICKS_USER", "token"),
-    PWD = Sys.getenv("DATABRICKS_TOKEN"),
-    UseNativeQuery = 0,
-    bigint = "numeric"
+  tryCatch(
+    {
+      DBI::dbConnect(
+        drv = odbc::odbc(),
+        Driver = "Databricks ODBC Driver",
+        Host = sub("^https://", "", Sys.getenv("DATABRICKS_HOST")),
+        Port = 443,
+        SSL = 1,
+        ThriftTransport = 2,
+        SparkServerType = 3,
+        AuthMech = 3,
+        HTTPPath = Sys.getenv("DATABRICKS_HTTPPATH"),
+        UID = Sys.getenv("DATABRICKS_USER", "token"),
+        PWD = Sys.getenv("DATABRICKS_TOKEN"),
+        UseNativeQuery = 0,
+        bigint = "numeric"
+      )
+    }, 
+    error = function(e) {
+      message("Error: ", e$message)
+
+      DBI::dbConnect(
+        drv = odbc::databricks(),
+        httpPath = Sys.getenv("DATABRICKS_HTTPPATH"),
+        useNativeQuery = FALSE,
+      )
+    }
   )
 }
 
