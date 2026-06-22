@@ -181,7 +181,7 @@
       bigint = "numeric"
     ),
     error = function(e) {
-      if (!grepl("SQLGetPrivateProfileString", e$message, fixed = TRUE)) {
+      if (!grepl("SQLGetPrivateProfileString", conditionMessage(e), fixed = TRUE)) {
         stop(e)
       }
 
