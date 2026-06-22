@@ -24,7 +24,7 @@ test_that("remote database environment variables are checked by platform", {
   )
 })
 
-test_that("Databricks can be configured with only HTTP path", {
+test_that("Databricks requires host, token, HTTP path, and user", {
   withr::local_envvar(c(
     DATABRICKS_HOST = NA_character_,
     DATABRICKS_TOKEN = NA_character_,
@@ -32,35 +32,9 @@ test_that("Databricks can be configured with only HTTP path", {
     DATABRICKS_USER = NA_character_
   ))
 
-  expect_no_error(TestGenerator:::.check_remote_env_vars("databricks"))
-  expect_false(TestGenerator:::.databricks_use_odbc())
-})
-
-test_that("Databricks uses ODBC connection when all ODBC variables are set", {
-  withr::local_envvar(c(
-    DATABRICKS_HOST = "https://example.databricks.com",
-    DATABRICKS_TOKEN = "token",
-    DATABRICKS_HTTPPATH = "sql/protocolv1/o/123/456",
-    DATABRICKS_USER = "user"
-  ))
-
-  expect_no_error(TestGenerator:::.check_remote_env_vars("databricks"))
-  expect_true(TestGenerator:::.databricks_use_odbc())
-})
-
-test_that("Databricks accepts alternate HTTP path spelling", {
-  withr::local_envvar(c(
-    DATABRICKS_HOST = NA_character_,
-    DATABRICKS_TOKEN = NA_character_,
-    DATABRICKS_HTTPPATH = NA_character_,
-    DATABRICS_HTTPPATH = "sql/protocolv1/o/123/456",
-    DATABRICKS_USER = NA_character_
-  ))
-
-  expect_no_error(TestGenerator:::.check_remote_env_vars("databricks"))
-  expect_identical(
-    TestGenerator:::.databricks_http_path(),
-    "sql/protocolv1/o/123/456"
+  expect_error(
+    TestGenerator:::.check_remote_env_vars("databricks"),
+    "DATABRICKS_HOST"
   )
 })
 

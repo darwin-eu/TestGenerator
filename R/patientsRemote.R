@@ -90,17 +90,18 @@
     ),
     databricks = list(
       label = "Databricks",
-      vars = "DATABRICKS_HTTPPATH"
+      vars = c(
+        "DATABRICKS_HOST",
+        "DATABRICKS_TOKEN",
+        "DATABRICKS_HTTPPATH",
+        "DATABRICKS_USER"
+      )
     )
   )
 
   requirement <- requirements[[dbms]]
   if (is.null(requirement)) {
     cli::cli_abort("Unsupported dbms: {.val {dbms}}")
-  }
-
-  if (dbms == "databricks" && nzchar(.databricks_http_path())) {
-    return(invisible(NULL))
   }
 
   missing <- requirement$vars[!nzchar(Sys.getenv(requirement$vars))]
@@ -112,22 +113,6 @@
       "i" = "Set them in your {.file .Renviron} by running {.code usethis::edit_r_environ()}"
     ))
   }
-}
-
-.databricks_http_path <- function() {
-  http_path <- Sys.getenv("DATABRICKS_HTTPPATH")
-  if (!nzchar(http_path)) {
-    http_path <- Sys.getenv("DATABRICS_HTTPPATH")
-  }
-  http_path
-}
-
-.databricks_use_odbc <- function() {
-  all(nzchar(Sys.getenv(c(
-    "DATABRICKS_HOST",
-    "DATABRICKS_TOKEN",
-    "DATABRICKS_USER"
-  ))))
 }
 
 # Internal: connect to a remote database using environment variables
@@ -179,19 +164,6 @@
 .connect_databricks <- function() {
   .check_remote_env_vars("databricks")
 
-  http_path <- .databricks_http_path()
-  connect_with_databricks <- function() {
-    DBI::dbConnect(
-      drv = odbc::databricks(),
-      httpPath = http_path,
-      useNativeQuery = FALSE
-    )
-  }
-
-  if (!.databricks_use_odbc()) {
-    return(connect_with_databricks())
-  }
-
   tryCatch(
     DBI::dbConnect(
       drv = odbc::odbc(),
@@ -202,8 +174,8 @@
       ThriftTransport = 2,
       SparkServerType = 3,
       AuthMech = 3,
-      HTTPPath = http_path,
-      UID = Sys.getenv("DATABRICKS_USER"),
+      HTTPPath = Sys.getenv("DATABRICKS_HTTPPATH"),
+      UID = Sys.getenv("DATABRICKS_USER", "token"),
       PWD = Sys.getenv("DATABRICKS_TOKEN"),
       UseNativeQuery = 0,
       bigint = "numeric"
@@ -214,7 +186,11 @@
       }
 
       cli::cli_inform("Setting up Databricks connection using the Databricks driver.")
-      connect_with_databricks()
+      DBI::dbConnect(
+        drv = odbc::databricks(),
+        httpPath = Sys.getenv("DATABRICKS_HTTPPATH"),
+        useNativeQuery = FALSE
+      )
     }
   )
 }

@@ -86,11 +86,7 @@ reads the connection details from environment variables.
 | --- | --- |
 | PostgreSQL | `POSTGRESQL_SERVER`, `POSTGRESQL_DBNAME`, `POSTGRESQL_PORT`, `POSTGRESQL_USER`, `POSTGRESQL_PASSWORD` |
 | SQL Server | `SQLSERVER_SERVER`, `SQLSERVER_DBNAME`, `SQLSERVER_PORT`, `SQLSERVER_USER`, `SQLSERVER_PASSWORD` |
-| Databricks/Spark | `DATABRICKS_HOST`, `DATABRICKS_TOKEN`, `DATABRICKS_HTTPPATH` |
-
-For Databricks, TestGenerator also reads `DATABRICKS_USER` and
-`DATABRICKS_WORKSPACE` when they are set. If they are not set, it uses `token`
-as the user and `hive_metastore` as the workspace/catalog.
+| Databricks/Spark | `DATABRICKS_HOST`, `DATABRICKS_TOKEN`, `DATABRICKS_HTTPPATH`, `DATABRICKS_USER` |
 
 For SQL Server, TestGenerator reads `SQL_SERVER_DRIVER` when it is set. If it is
 not set, it uses `ODBC Driver 18 for SQL Server`.
@@ -113,6 +109,7 @@ SQLSERVER_PASSWORD=your-password
 DATABRICKS_HOST=https://your-workspace.cloud.databricks.com
 DATABRICKS_TOKEN=your-token
 DATABRICKS_HTTPPATH=/sql/1.0/warehouses/your-warehouse
+DATABRICKS_USER=token
 ```
 
 Use values that match your own database or Databricks workspace. The database
