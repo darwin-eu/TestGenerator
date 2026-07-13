@@ -1,0 +1,64 @@
+---
+title: "Docker setup"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{setup-docker-container}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(TestGenerator)
+```
+
+Setting Up a Local SQL Server on macOS
+Testing this package locally requires a working Microsoft SQL Server database. Because SQL Server does not run natively on macOS, we use Docker to spin up a temporary, isolated database container.
+
+For Mac users, the easiest and most lightweight way to run the Docker engine is by using Colima.
+
+### Install and Start Colima
+If you do not already have Docker and Colima installed, you can easily install Colima via Homebrew. Open your Mac Terminal and run:
+
+```{bash eval=FALSE}
+brew install colima
+colima start
+```
+### Start the SQL Server Container
+
+Once Colima is running in the background, you can pull and start the official SQL Server 2022 image.
+
+Run this exact command in your terminal. It accepts the user agreement, sets the admin password, opens the required port, and runs the container in the background:
+
+```{bash eval=FALSE}
+docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=YourStrong@Pass123" -p 1433:1433 --name test-sqlserver -d mcr.microsoft.com/mssql/server:2022-latest
+```
+Pro-Tip: If you are on an Apple Silicon (M1/M2/M3) Mac, Docker might show a warning about a platform mismatch (linux/arm64 vs linux/amd64). The container will still run perfectly fine using Apple's built-in translation.
+
+#### Create the Test Database
+Now that the server is running, we need to create the specific database named cdm that the R package tests expect to connect to.
+
+Run this command to execute the database creation query directly inside your running container:
+
+```{bash eval=FALSE}
+docker exec -it test-sqlserver /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "YourStrong@Pass123" -C -Q "CREATE DATABASE cdm;"
+```
+
+Step 4: Run Your Tests!
+That's it! You now have a local SQL Server actively running with the cdm database initialized.
+
+You can return to your R session and run your tests (e.g., devtools::test()). The package will seamlessly connect to localhost:1433 using the credentials defined above.
+
+Cleanup: When you are done developing for the day, you can pause the container by running docker stop test-sqlserver in your terminal.
+
+### Start the Postgresql container
+
+```{bash eval=FALSE}
+docker run --name postgres_test -e POSTGRES_USER=admin -e POSTGRES_PASSWORD='TestPass123!' -e POSTGRES_DB=cdm -p 5432:5432 -d postgres:latest
+```
