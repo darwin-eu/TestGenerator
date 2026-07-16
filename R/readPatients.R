@@ -181,11 +181,13 @@ readPatients.csv <- function(filePath = NULL,
 checkTablesColumns <- function(cdmVersion, filePath, extraTable = FALSE) {
   checkmate::assertFileExists(filePath)
   patientTables <- readxl::excel_sheets(filePath)
-  expectedTables <- omopgenerics::omopTables(
-    version = cdmVersion
+  expectedTables <- tolower(
+    omopgenerics::omopTables(
+      version = cdmVersion
+    )
   )
   if (extraTable) {
-    if (!all(patientTables %in% unique(expectedTables))) {
+    if (!all(tolower(patientTables) %in% expectedTables)) {
       nonStandardTables <- setdiff(
         tolower(patientTables),
         expectedTables
