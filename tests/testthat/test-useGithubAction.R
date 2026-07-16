@@ -4,10 +4,10 @@ test_that("workflow files created correctly in .github/workflows", {
     tempdir(),
     "testgenerator-github-action-test"
   )
-  unlink(
-    test_project,
-    recursive = TRUE
-  )
+  # unlink(
+  #   test_project,
+  #   recursive = TRUE
+  # )
   withr::defer(
     unlink(
       test_project,
