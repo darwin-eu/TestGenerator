@@ -253,11 +253,10 @@ fileColumnCheck <- function(filePath, cdmVersion) {
         csvFiles[i],
         show_col_types = FALSE
       )
-      if (nrow(cdmTable) != 0) {
+      if (nrow(cdmTable) == 0) {
         report[["empty"]] <- append(
           report[["empty"]],
-          glue::glue("{tableName}"
-        )
+          glue::glue("{tableName}")
         )
       }
       names(cdmTable) <- tolower(names(cdmTable))
