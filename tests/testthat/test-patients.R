@@ -58,14 +58,20 @@ test_that("checkTablesColumns function works csv", {
 test_that("fileColumnCheck function works", {
   filePath <- testthat::test_path("mimic_sample")
   cdmVersion <- "5.3"
-  listPatientTables <- fileColumnCheck(filePath, cdmVersion)
-  expect_equal(names(listPatientTables), c("condition_occurrence",
-                                           "drug_exposure",
-                                           "measurement",
-                                           "observation_period",
-                                           "person",
-                                           "visit_detail",
-                                           "visit_occurrence"))
+  listPatientTables <- fileColumnCheck(
+    filePath,
+    cdmVersion
+  )
+  expect_equal(
+    names(listPatientTables),
+    c("condition_occurrence",
+      "drug_exposure",
+      "measurement",
+      "observation_period",
+      "person",
+      "visit_detail",
+      "visit_occurrence")
+  )
 })
 
 test_that("Reading patients XLSX and JSON creation for pregnancy", {
@@ -91,9 +97,18 @@ test_that("Reading patients XLSX and JSON creation", {
 test_that("Patients to CDM xlsx function", {
   skip_on_cran()
   filePath <- testthat::test_path("testPatientsRSV.xlsx")
-  TestGenerator::readPatients.xl(filePath = filePath, outputPath = NULL)
-  cdm <- TestGenerator::patientsCDM(pathJson = NULL, testName = "pregnancy")
-  expect_equal(class(cdm), "cdm_reference")
+  TestGenerator::readPatients.xl(
+    filePath = filePath,
+    outputPath = NULL
+  )
+  cdm <- TestGenerator::patientsCDM(
+    pathJson = NULL,
+    testName = "pregnancy"
+  )
+  expect_equal(
+    class(cdm),
+    "cdm_reference"
+  )
   number_persons <- cdm[["person"]] %>% dplyr::pull(person_id)
   expect_equal(length(number_persons), 18)
   duckdb::duckdb_shutdown(duckdb::duckdb())
@@ -151,24 +166,43 @@ test_that("Reading sample MIMIC patients CSV files and JSON creation", {
 test_that("Reading MIMIC patients CSV files and JSON creation", {
   skip_on_cran()
   pathToData <- tempdir()
-  pathToZipFile <- downloadTestData(datasetName = "mimicIV",
-                                    cdmVersion = "5.3",
-                                    pathToData = pathToData,
-                                    overwrite = TRUE)
+  pathToZipFile <- downloadTestData(
+    datasetName = "mimicIV",
+    cdmVersion = "5.3",
+    pathToData = pathToData,
+    overwrite = TRUE
+  )
   if (!is.null(pathToZipFile)) {
-    unzip(pathToZipFile, exdir = pathToData)
-    filePath <- file.path(pathToData,
-                          "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
-                          "1_omop_data_csv")
-    outputPath <- file.path(tempdir(), "test1")
+    unzip(
+      pathToZipFile,
+      exdir = pathToData
+    )
+    filePath <- file.path(
+      pathToData,
+      "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
+      "1_omop_data_csv"
+    )
+    outputPath <- file.path(
+      tempdir(),
+      "test1"
+    )
     dir.create(outputPath)
     testName <- "test"
     cdmVersion <- "5.3"
-    readPatients.csv(filePath = filePath,
-                     testName = testName,
-                     outputPath = outputPath,
-                     cdmVersion = cdmVersion)
-    expect_true(file.exists(file.path(outputPath, "test.json")))
+    readPatients.csv(
+      filePath = filePath,
+      testName = testName,
+      outputPath = outputPath,
+      cdmVersion = cdmVersion
+    )
+    expect_true(
+      file.exists(
+        file.path(
+          outputPath,
+          "test.json"
+        )
+      )
+    )
     unlink(outputPath, recursive = TRUE)
   }
 })
@@ -177,31 +211,64 @@ test_that("Mimic data Patients to CDM function", {
   skip_on_cran()
   pathToData <- tempdir()
   cdmVersion <- "5.3"
-  pathToZipFile <- downloadTestData(datasetName = "mimicIV",
-                                    cdmVersion = cdmVersion,
-                                    pathToData = pathToData,
-                                    overwrite = TRUE)
-  if (!is.null(pathToZipFile)) {
-    unzip(pathToZipFile, exdir = pathToData)
-    filePath <- file.path(pathToData,
-                          "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
-                          "1_omop_data_csv")
-    outputPath <- file.path(tempdir(), "test1")
+  pathToZipFile <- downloadTestData(
+    datasetName = "mimicIV",
+    cdmVersion = cdmVersion,
+    pathToData = pathToData,
+    overwrite = TRUE
+  )
+  if (file.exists(pathToZipFile)) {
+    unzip(
+      pathToZipFile,
+      exdir = pathToData
+    )
+    filePath <- file.path(
+      pathToData,
+      "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
+      "1_omop_data_csv"
+    )
+    outputPath <- file.path(
+      tempdir(),
+      "test1"
+    )
     dir.create(outputPath)
     testName <- "test"
-    readPatients.csv(filePath = filePath,
-                     testName = testName,
-                     outputPath = outputPath,
-                     cdmVersion = cdmVersion,
-                     reduceLargeIds = TRUE)
+    readPatients.csv(
+      filePath = filePath,
+      testName = testName,
+      outputPath = outputPath,
+      cdmVersion = cdmVersion,
+      reduceLargeIds = TRUE
+    )
     cdmName <- "myCDM"
-    cdm <- TestGenerator::patientsCDM(pathJson = outputPath, testName = "test", cdmName = cdmName)
-    expect_equal(class(cdm), "cdm_reference")
-    number_persons <- cdm[["person"]] %>% dplyr::pull(person_id) %>% length()
-    expect_equal(number_persons, 100)
-    expect_equal(CDMConnector::cdmName(cdm), cdmName)
-    unlink(outputPath, recursive = TRUE)
-    duckdb::duckdb_shutdown(duckdb::duckdb())
+    cdm <- TestGenerator::patientsCDM(
+      pathJson = outputPath,
+      testName = "test",
+      cdmName = cdmName,
+      cdmVersion = "5.3"
+    )
+    expect_equal(
+      class(cdm),
+      "cdm_reference"
+    )
+    number_persons <- cdm[["person"]] %>%
+      dplyr::pull(person_id) %>%
+      length()
+    expect_equal(
+      number_persons,
+      100
+    )
+    expect_equal(
+      CDMConnector::cdmName(cdm),
+      cdmName
+    )
+    unlink(
+      outputPath,
+      recursive = TRUE
+    )
+    duckdb::duckdb_shutdown(
+      duckdb::duckdb()
+    )
   }
 })
 

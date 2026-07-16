@@ -150,7 +150,9 @@ readPatients.csv <- function(filePath = NULL,
   )
 
   if (reduceLargeIds) {
-    cdmTables <- convertIds(cdmTables)
+    cdmTables <- convertIds(
+      cdmTables
+    )
   }
 
   # Convert to JSON
@@ -313,9 +315,15 @@ convertIds <- function(cdmTables) {
                          "vocabulary_concept_id")) {
 
         uniqueIdValues <- unique(cdmTables[[tables]][[columns]])
-        idValues <- abs(cdmTables[[tables]][[columns]]) %>%
+        if (all(is.na(uniqueIdValues))) {
+          next
+        }
+        idValues <- cdmTables[[tables]][[columns]] %>%
           abs() %>%
-          format(scientific = FALSE, trim = TRUE) %>%
+          format(
+            scientific = FALSE,
+            trim = TRUE
+          ) %>%
           substr(1, 9) %>%
           as.numeric()
 
@@ -323,16 +331,12 @@ convertIds <- function(cdmTables) {
           if(!tables %in% c("person_id", "visit_occurrence_id", "condition_occurrence_id")) {
             cdmTables[[tables]][[columns]] <- seq(1, length(uniqueIdValues))
             report[["notUnique"]] <- append(report[["notUnique"]], glue::glue("{tables}"))
-            # message(glue::glue("'{tables}' table with '{columns}' ids are not unique"))
-            # message(glue::glue("'{tables}' table filled out with sequence of numbers"))
           } else {
             cli::cli_alert_danger(glue::glue("'{tables}' table with '{columns}' ids are not unique and couldn't fill with num sequence"))
             stop()
           }
         } else {
           cdmTables[[tables]][[columns]] <- idValues
-          # report[["reduced"]] <- append(report[["reduced"]], glue::glue("{tables}"))
-          # message(glue::glue("'{tables}' table and '{columns}' ids reduced succesfully"))
         }
       }
     }
