@@ -99,15 +99,13 @@ downloadTestData <- function(
     assertFileExists(zipFilePath)
   } 
   return(zipFilePath)
-}
-  
+} 
 availableTestData <- function() {
   c("empty_cdm_54_v20260227",
     "empty_cdm_53_v20220622",
     "mimicIV"
   )
 }
-
 #' Check if a given remote file is available for download
 #'
 #' @param remoteFile a remote resource
