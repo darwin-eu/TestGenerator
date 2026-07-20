@@ -36,14 +36,17 @@ patientsCDM <- function(
   pathJson = NULL,
   testName = NULL,
   cdmVersion = "5.4",
-  vocabulary = "latest",
+  vocabulary = "v20260227",
   cdmName = NULL,
   dbms = "duckdb",
   writeSchema = NULL
 ) {
-
-  dbms <- match.arg(dbms, c("duckdb", "databricks", "sqlserver", "postgresql"))
-
+  dbms <- match.arg(
+    dbms,
+    c("duckdb", "databricks",
+      "sqlserver", "postgresql"
+    )
+  )
   if (dbms != "duckdb") {
     .check_remote_env_vars(dbms)
     return(.patientsCDM_remote(
@@ -55,9 +58,10 @@ patientsCDM <- function(
       writeSchema = writeSchema
     ))
   }
-
   if (is.null(pathJson)) {
-    outputFolder <- testthat::test_path("testCases")
+    outputFolder <- testthat::test_path(
+      "testCases"
+    )
     if (dir.exists(outputFolder)) {
       pathJson <- outputFolder
     } else {
@@ -68,10 +72,13 @@ patientsCDM <- function(
       )
     }
   }
-
-  checkmate::assertClass(pathJson, "character")
-  checkmate::assertDirectoryExists(pathJson)
-
+  checkmate::assertClass(
+    pathJson,
+    "character"
+  )
+  checkmate::assertDirectoryExists(
+    pathJson
+  )
   if (identical(list.files(pathJson), character(0))) {
     cli::cli_abort(
       message = c(
@@ -80,12 +87,10 @@ patientsCDM <- function(
       )
     )
   }
-
   testFiles <- list.files(
     pathJson,
     pattern = ".json"
   )
-
   if (is.null(testName)) {
     testName <- testFiles[1]
   } else {
@@ -98,58 +103,57 @@ patientsCDM <- function(
       ".json"
     )
   }
-
-  fileName <- file.path(pathJson, testName)
+  fileName <- file.path(
+    pathJson,
+    testName
+  )
   checkmate::assertFileExists(fileName)
-
-  # Check folder to download empty CDM
-
   if (!dir.exists(Sys.getenv("TESTGENERATOR_DIR"))) {
-    Sys.setenv(TESTGENERATOR_DIR = tempdir())
-  }
-
-  ## Vocabulary selection ------------------------------------------------------------------
-
-  if (vocabulary == "latest") {
-    vocabPath <- file.path(
-      Sys.getenv("TESTGENERATOR_DIR"),
-      glue::glue("empty_cdm_{cdmVersion}.zip")
-    )
-  } else if (vocabulary %in% c("cancer_modifier")) {
-    vocabPath <- file.path(
-      Sys.getenv("TESTGENERATOR_DIR"),
-      glue::glue("empty_cdm_{cdmVersion}.zip")
-    )
-  } else if (dir.exists(vocabulary)) {
-
-    vocabPatientsCDM(
-      vocabName = "cancer_modifier",
-      filePath = vocabulary,
-      cdmVersion = "5.4"
-    )
-
-  } else {
     cli::cli_abort(
-      message = c(
+      "Set the `TESTGENERATOR_DIR` environment variable in your .Renviron file."
+    )
+  }
+  ## Vocabulary selection ------------------------------------------------------
+  cdmVersionFileName <- stringr::str_remove(cdmVersion, "\\.")
+  empty_cdm_version_vocab <- glue::glue(
+      "empty_cdm_{cdmVersionFileName}_{vocabulary}"
+    )
+  if (empty_cdm_version_vocab %in% availableLocalVocabs()) {
+    cli::cli_alert_info(
+      text = "Local empty cdm with matching cdm version and vocabulary found"
+    )
+    emptyCdmPath <- file.path(
+      Sys.getenv("TESTGENERATOR_DIR"),
+      paste(
+        empty_cdm_version_vocab,
+        "zip",
+        sep = "."
+    )
+  )
+  } else if (dir.exists(vocabulary)) {
+    updateVocab(
+      vocabPath = vocabulary,
+      cdmVersion = cdmVersion
+    )
+  } else {
+    cli::cli_alert(
+      text = c(
         "x" = "No vocabulary '{vocabulary}' could be found",
-        "i" = "The 'vocabulary' parameter should be one of 'cancer_modifier' or to be a valid path"
+        "i" = "Downloading the latest vocabulary available {latestVocab(cdmVersion)} in cloud storage for cdm v{cdmVersion}"
       )
     )
-  }
-
-  if (!file.exists(vocabPath)) {
-    datasetName <- paste0(
-      "empty_cdm_",
-      cdmVersion
+    emptyCdmName <- glue::glue(
+      "empty_cdm_{cdmVersion}_{latestVocab(cdmVersion)}"
     )
     downloadTestData(
-        datasetName = datasetName,
-        cdmVersion = cdmVersion,
-        pathToData = Sys.getenv("TESTGENERATOR_DIR"),
-        overwrite = TRUE
+      datasetName = emptyCdmName,
+      pathToData = Sys.getenv(
+        "TESTGENERATOR_DIR"
+      ),
+      overwrite = TRUE
     )
   }
-
+  # Load empty cdm --------------------------------------------------------------
   conn <- DBI::dbConnect(
     duckdb::duckdb(
       CDMConnector::eunomiaDir(
@@ -158,7 +162,6 @@ patientsCDM <- function(
       )
     )
   )
-  
   cdm <- CDMConnector::cdmFromCon(
     con = conn,
     cdmSchema = "main",

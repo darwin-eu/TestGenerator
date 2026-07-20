@@ -1,264 +1,119 @@
-#' Create a CDM reference with custom patient and vocabulary data
+#' `updateVocab()` will use an empty cdm and update the vocabulary tables
 #'
-#' @description
-#' This function creates a DuckDB-backed OMOP CDM reference by populating a
-#' blank CDM schema with user-defined patient data (from JSON) and vocabulary
-#' data (from CSV/files).
-#'
-#' \bold{Important: Cancer Modifier Vocabulary Requirement}
-#'
-#' To successfully utilize the \strong{"cancer modifier"} module, the user
-#' \strong{must} provide their own vocabulary tables via the \code{filePath}
-#' argument. These tables (specifically \code{concept}, \code{concept_relationship},
-#' and \code{concept_ancestor}) should contain the necessary Oncology/Cancer
-#' Modifier modifiers and hierarchy mappings required for the module to
-#' characterize cancer-related events correctly.
-#'
-#' @param vocabName Name of duckdb vocabulary file
-#' @param filePath A character string path to the directory containing the
-#' vocabulary files (e.g., CSVs). Defaults to \code{here::here("extras", "ncr_test_cdm_10")}.
-#' @param pathJson A character string path to the directory containing JSON
-#' unit test definitions. If \code{NULL}, defaults to the "testCases" folder
-#' within the package test directory.
-#' @param testName The name of the specific JSON test file to load (without extension).
-#' Defaults to \code{"objective_2_first_measurement"}.
-#' @param cdmVersion The version of the OMOP CDM to use. Supported values are
-#' \code{"5.3"} and \code{"5.4"} (default).
+#' @param vocabPath Name of duckdb vocabulary file
+#' @param cdmVersion "5.4" or "5.3" supported in character
 #'
 #' @details
 #' The function performs the following steps:
 #' \enumerate{
-#'   \item Initializes a blank Eunomia-style DuckDB database.
-#'   \item Loads vocabulary tables from the provided \code{filePath}.
-#'   \item Reads patient data from a specified JSON file.
-#'   \item Validates and filters columns against the CDM specification.
-#'   \item Returns a \code{cdm_reference} object via \code{CDMConnector}.
+#'   \item Downloads or searches locally an empty cdm to a temp folder
+#'   \item Asserts and loads vocabulary tables from the provided \code{vocabPath} in csv format
+#'   \item Replaces vocabulary .parquet files in the unzipped empty cdm
+#'   \item Zips empty cdm with empty vocabuylary to the TESTGENERATOR_DIR location
+#' 
 #' }
 #'
-#' @return A \code{cdm_reference} object (tbl_duckdb_connection) pointing to
-#' the newly populated database.
-#'
+#' @return A zip folder with a new vocabulary to the TESTGENERATOR_DIR with the following name: 'empty_cdm_{cdmVersion}_{vocabVersion}.zip"
+#' @importFrom arrow
+#' @importFrom checkmate assertDirectoryExists assertChoice
+#' @importFrom stringr str_remove
+#' @importFrom glue glue
+#' @importFrom zip zip
+#' @importFrom cli cli_alert_success
+#' 
 #' @export
 #'
 #' @examples
 #' \dontrun{
 #' # Ensure your vocabulary files are in the specified folder
-#' cdm <- vocabPatientsCDM(
-#'   filePath = "path/to/my/cancer_modifier_vocab",
-#'   testName = "my_cancer_test_case"
+#' cdm <- updateVocab(
+#'    vocabPath = "~/vocabulary_folder",
+#'    cdmVersion = "5.4"
 #' )
 #' }
-vocabPatientsCDM <- function(
-  vocabName = "cancer_modifier_cdm",
-  filePath = here::here("extras", "ncr_test_cdm_10"),
-  # pathJson = NULL,
-  # testName = "objective_2_first_measurement",
+updateVocab <- function(
+  vocabPath,
   cdmVersion = "5.4"
-  # ,
-  # dbname
 ) {
-
-  # # Check if there's a test folder to get the test
-  # if (is.null(pathJson)) {
-  #   outputFolder <- testthat::test_path("testCases")
-  #   if (dir.exists(outputFolder)) {
-  #     pathJson <- outputFolder
-  #   } else {
-  #     cli::cli_alert_danger("testCases not found")
-  #     stop()
-  #   }
-  # }
-
-  # checkmate::assertClass(pathJson, "character")
-  # checkmate::assertDirectoryExists(pathJson)
-  # testFiles <- list.files(pathJson, pattern = ".json")
-
-  # if (identical(list.files(pathJson), character(0))) {
-  #   cli::cli_alert_danger("Directory empty. Provide Unit Test Definitions")
-  #   stop()
-  # }
-
-  # Check if vocabulary file already exists
-  # if (!is.null(vocabName)) {
-  #   vocabLocation <- file.path(Sys.getenv("EUNOMIA_DATA_FOLDER"),
-  #                              glue::glue("{vocabName}_{cdmVersion}.duckdb"))
-  # } else {
-  #   cli::cli_alert_danger("Please provide a vocabulary name")
-  #   stop()
-  # }
-
-  # Check filepath to vocabulary contains files
-  checkmate::assertDirectoryExists(filePath)
-  assertVocabulary(
-    filePath = filePath
+  testgenerator_dir <- Sys.getenv(
+    "TESTGENERATOR_DIR"
   )
-  checkmate::assertTRUE(cdmVersion %in% c("5.3", "5.4"))
-
-  
-
-
-
-  if (!file.exists(vocabLocation)) {
-
-
-  checkmate::assertCharacter(cdmVersion)
-  
-
-  # Check column
-  cdmTables <- fileColumnCheck(filePath, cdmVersion)
-  duckdbVersion <- substr(utils::packageVersion("duckdb"), 1, 3)
-
-  # Folder to download empty CDM
-  datasetName <- "empty_cdm"
-  datasetLocation <- file.path(Sys.getenv("EUNOMIA_DATA_FOLDER"),
-                               glue::glue("{datasetName}_{cdmVersion}_{duckdbVersion}.duckdb"))
-
-  if (!file.exists(datasetLocation)) {
-    conn <- construct_db(cdmVersion = cdmVersion,
-                         datasetName = datasetName,
-                         datasetLocation)
-  } else {
-    conn <- DBI::dbConnect(duckdb::duckdb(datasetLocation))
-  }
-
-  # DBI::dbExecute(conn, "DETACH empty_cdm_5_vocab;")
-  vocabLocation <- file.path(Sys.getenv("EUNOMIA_DATA_FOLDER"), paste0(vocabName, "_", cdmVersion, ".duckdb"))
-  DBI::dbExecute(conn, paste0(
-    "ATTACH '",vocabLocation, "' AS empty_cdm_5_vocab;"
-  ))
-  DBI::dbExecute(conn, "COPY FROM DATABASE empty_cdm_5 TO empty_cdm_5_vocab;")
-  DBI::dbExecute(conn, "USE empty_cdm_5_vocab;")
-
-  for (tableName in names(cdmTables)) {
-    DBI::dbExecute(conn, paste0("DELETE FROM ", tableName))
-  }
-
-  cdm <- CDMConnector::cdmFromCon(con = conn,
-                                  cdmSchema = "main",
-                                  writeSchema = "main",
-                                  cdmName = dbname)
-
-  # Check for the expected columns in the CDM
-  for (tableName in names(cdmTables)) {
-    # tableName <- "procedure_occurrence"
-    classTable <- class(cdmTables[[tableName]])
-    if ("data.frame" %in% classTable) {
-      currentCoulumns <- names(cdmTables[[tableName]])
-      expectedColumns <- spec_cdm() %>%
-        dplyr::filter(cdmTableName == tableName) %>%
-        dplyr::pull(cdmFieldName)
-      cdmTables[[tableName]] <- cdmTables[[tableName]] %>%
-        dplyr::select(currentCoulumns[currentCoulumns %in% expectedColumns])
-    }
-  }
-
-  # Convert the JSON data into a data frame and append it to the blank CDM
-  vocabTables <- c("concept",
-                   "concept_ancestor",
-                   # "concept_cpt4",
-                   "concept_relationship",
-                   "concept_synonym",
-                   "domain",
-                   "drug_strength",
-                   "relationship",
-                   "vocabulary")
-  for (tableName in vocabTables) {
-    # tableName <- "vocabulary"
-    if (tableName == "procedure_occurrence") {
-      cdmTables[[tableName]] <- cdmTables[[tableName]] %>%
-        dplyr::select(-procedure_end_date,
-                      -procedure_end_datetime)
-    }
-    cli::cli_alert(glue::glue("processing {tableName}"))
-    patientData <- as.data.frame(cdmTables[[tableName]])
-    DBI::dbExecute(conn, paste0("DELETE FROM ", tableName))
-    DBI::dbAppendTable(conn, tableName, patientData)
-  }
-
-  DBI::dbDisconnect(conn, shutdown = TRUE)
-  conn <- DBI::dbConnect(duckdb::duckdb(vocabLocation))
-  cdm <- CDMConnector::cdmFromCon(con = conn,
-                                  cdmSchema = "main",
-                                  writeSchema = "main",
-                                  cdmName = dbname)
-
-  } else {
-
-    conn <- DBI::dbConnect(duckdb::duckdb(vocabLocation))
-    vocabTables <- c("concept",
-                     "concept_ancestor",
-                     # "concept_cpt4",
-                     "concept_relationship",
-                     "concept_synonym",
-                     "domain",
-                     "drug_strength",
-                     "relationship",
-                     "vocabulary")
-    cdmTables <- c("person", "observation_period", "visit_occurrence", "visit_detail",
-                   "condition_occurrence", "drug_exposure", "procedure_occurrence",
-                   "device_exposure", "measurement", "observation", "death", "note",
-                   "note_nlp", "specimen", "fact_relationship", "location", "care_site",
-                   "provider", "payer_plan_period", "cost", "drug_era", "dose_era",
-                   "condition_era", "metadata", "cdm_source", "concept", "vocabulary",
-                   "domain", "concept_class", "concept_relationship", "relationship",
-                   "concept_synonym", "concept_ancestor", "source_to_concept_map",
-                   "drug_strength", "cohort_definition")
-    drop_tables <- setdiff(cdmTables, vocabTables)
-    for (tableName in drop_tables) {
-      DBI::dbExecute(conn, paste0("DELETE FROM ", tableName))
-    }
-    cdm <- CDMConnector::cdmFromCon(con = conn,
-                                    cdmSchema = "main",
-                                    writeSchema = "main",
-                                    cdmName = dbname)
-
-
-
-  }
-
-  if (is.null(testName)) {
-    testName <- testFiles[1]
-  } else {
-    checkmate::checkClass(testName, "character")
-    testName <- paste0(testName, ".json")
-  }
-  fileName <- file.path(pathJson, testName)
-  checkmate::assertFileExists(fileName)
-  # Read the JSON file into R
-  jsonData <- jsonlite::fromJSON(fileName)
-  # Check for the expected tables in the CDM
-  expectedTables <- spec_cdm() %>%
-    dplyr::pull(cdmTableName) %>%
-    unique()
-
-  currentTables <- names(jsonData)
-
-  nonStandardTables <- setdiff(currentTables, expectedTables)
-
-  if (length(nonStandardTables) > 0) {
-    cli::cli_alert_danger(glue::glue("Non-standard table(s) in test data: {glue::glue_collapse(nonStandardTables, sep = ', ', last = ' and ')}"))
-  }
-  standardTables <- setdiff(currentTables, nonStandardTables)
-  cli::cli_alert_success(glue::glue("Standard table(s) in test data: {glue::glue_collapse(standardTables, sep = ', ', last = ' and ')}"))
-
-  # Check for the expected columns in the CDM
-  for (tableName in standardTables) {
-    # tableName <- "pregnancy"
-    classTable <- class(jsonData[[tableName]])
-    if (classTable == "data.frame") {
-      currentCoulumns <- names(jsonData[[tableName]])
-      expectedColumns <- spec_cdm() %>%
-        dplyr::filter(cdmTableName == tableName) %>%
-        dplyr::pull(cdmFieldName)
-      jsonData[[tableName]] <- jsonData[[tableName]] %>%
-        select(currentCoulumns[currentCoulumns %in% expectedColumns])
-      patientData <- as.data.frame(jsonData[[tableName]])
-      DBI::dbAppendTable(conn, tableName, patientData)
-    }
-  }
-
-  cli::cli_alert_success("Patients pushed to blank CDM successfully")
-  return(cdm)
+  checkmate::assertDirectoryExists(
+    vocabPath
+  )
+  checkmate::assertChoice(
+    cdmVersion,
+    c("5.3", "5.4")
+  )
+  assertVocabFiles(
+      filePath = vocabPath,
+      cdmVersion = cdmVersion
+  )
+  cdmVersionFileFormat <- stringr::str_remove(
+    "5.4",
+    "\\."
+  )
+  emptyCdmName <- glue::glue(
+    "empty_cdm_{cdmVersionFileFormat}_{latestVocab(cdmVersion)}"
+  )
+  pathToData <- file.path(
+    tempdir(),
+    "empty_cdm"
+  )
+  downloadTestData(
+    datasetName = emptyCdmName,
+    pathToData = pathToData,
+    overwrite = TRUE
+  )
+  emptyCdmZipFile <- file.path(
+    pathToData,
+    paste(
+      emptyCdmName,
+      "zip",
+      sep = "."
+    )
+  )
+  checkmate::assertFileExists(
+    emptyCdmZipFile
+  )
+  emptyCdmDir <- file.path(
+    pathToData,
+    "empty_cdm_parquet"
+  )
+  zip::unzip(
+    zipfile = emptyCdmZipFile,
+    exdir = emptyCdmDir
+  )
+  replaceVocab(
+    emptyCdmDir = emptyCdmDir,
+    newVocabDir = vocabPath
+  )
+  newVocabFiles <- list.files(
+    emptyCdmDir
+  )
+  newVocabVersion <- extractVocabVersion(
+    path = vocabPath,
+    type = "csv"
+  )
+  newVocabZipFile <- file.path(
+      testgenerator_dir,
+      glue::glue(
+        "empty_cdm_{cdmVersionFileFormat}_{newVocabVersion}.zip"
+    )
+  )
+  zip::zip(
+    zipfile = newVocabZipFile,
+    files = newVocabFiles,
+    root = emptyCdmDir
+  )
+  unlink(
+    pathToData,
+    recursive = TRUE
+  )
+  cli::cli_alert_success(
+    "Vocabulary updated successfully"
+  )
+  return(newVocabZipFile)
 }
 
 assertVocabFiles <- function(
@@ -268,17 +123,17 @@ assertVocabFiles <- function(
   
   # File check
   checkmate::assertDirectoryExists(filePath)
+  checkmate::assertChoice(
+    cdmVersion,
+    c("5.3", "5.4")
+  )
   vocab_files <- list.files(
     filePath,
     pattern = "\\.csv$",
     ignore.case = TRUE
   ) |> tolower()
   
-  expected_vocab_files <- c("concept_ancestor.csv", "concept_class.csv",
-     "concept_cpt4.csv", "concept_relationship.csv", "concept_synonym.csv",
-     "concept.csv", "domain.csv", "drug_strength.csv", "relationship.csv",
-     "vocabulary.csv"
-)
+  expected_vocab_files <- expectedVocabFiles()
   
   if (!all(expected_vocab_files %in% vocab_files)) {
     missing_vocab_files <- setdiff(
@@ -294,12 +149,143 @@ assertVocabFiles <- function(
   }
 
   # Column check
-  fileColumnCheck(
-      filePath, 
-      cdmVersion = cdmVersion
-    )
+  # fileColumnCheck(
+    #   filePath, 
+    #   cdmVersion = cdmVersion
+    # )
   return(invisible())
 
+}
+
+expectedVocabFiles <- function() {
+  c("concept_ancestor.csv", "concept_class.csv",
+     "concept_cpt4.csv", "concept_relationship.csv", "concept_synonym.csv",
+     "concept.csv", "domain.csv", "drug_strength.csv", "relationship.csv",
+     "vocabulary.csv")
+}
+
+availableLocalVocabs <- function() {
+  testgenerator_dir <- Sys.getenv("TESTGENERATOR_DIR")
+  if (testgenerator_dir == "" | !dir.exists(testgenerator_dir)) {
+    rlang::abort(
+      "Set the `TESTGENERATOR_DIR` environment variable in your .Renviron file."
+    )
+  }
+  list.files(
+    testgenerator_dir
+  ) |> 
+    tools::file_path_sans_ext() 
+}
+
+latestVocab <- function(cdmVersion) {
+  if (cdmVersion == "5.3") {
+    "v20220622"
+  } else if (cdmVersion == "5.4") {
+    "v20260227"
+  }
+}
+
+extractVocabVersion <- function(
+    path,
+    type = "parquet"
+  ) {
+  checkmate::assertDirectoryExists(
+    path
+  )
+  checkmate::assertChoice(
+    type,
+    c("parquet", "csv")
+  )
+  vocabFile <- path |>
+    list.files(
+      pattern = paste(
+        "vocabulary",
+        type,
+        sep = "."
+      ),
+      full.names = TRUE,
+      ignore.case = TRUE
+    ) 
+  if (type == "parquet") {
+    vocabData <- vocabFile |>
+      arrow::read_parquet()
+    } else {
+    vocabData <- vocabFile |>
+      arrow::read_delim_arrow(
+        delim = "\t"
+      )
+  }
+  vocabData |> 
+    dplyr::filter(
+      vocabulary_name == "OMOP Standardized Vocabularies"
+    ) |>
+    dplyr::pull(
+      vocabulary_version
+    ) |> 
+    stringr::str_extract("\\d{2}-[A-Z]{3}-\\d{2}") |>
+    lubridate::dmy() |>
+    format("%Y%m%d") |> 
+    stringr::str_c("v", string = _)
+}
+
+replaceVocab <- function(
+    emptyCdmDir,
+    newVocabDir
+  ) {
+  assertDirectoryExists(emptyCdmDir)
+  assertDirectoryExists(newVocabDir)
+  expected_vocab_files <- expectedVocabFiles()
+  for (i in seq_along(expected_vocab_files)) {
+    newVocabFile <- newVocabDir |> 
+      list.files(
+        pattern = paste0(
+          "^",
+          tools::file_path_sans_ext(
+            expected_vocab_files[i]
+          ),
+          "\\.csv$"
+        ),
+        full.names = TRUE,
+        ignore.case = TRUE
+      ) |> 
+      normalizePath() |>
+      arrow::read_delim_arrow(
+        delim = "\t"
+      )
+    emptyCdmFile <- list.files(
+      emptyCdmDir,
+      pattern = paste0(
+          "^",
+          tools::file_path_sans_ext(
+            expected_vocab_files[i]
+          ),
+          "\\.parquet$"
+        ),
+      full.names = TRUE,
+      ignore.case = TRUE
+    )
+    if (length(emptyCdmFile) == 0) {
+      emptyCdmFile <- file.path(
+        emptyCdmDir,
+        paste(
+          tools::file_path_sans_ext(
+            expected_vocab_files[i]
+          ),
+          "parquet",
+          sep = "."
+      )
+    )
+    }
+    cli_alert_info(
+      glue::glue(
+        "Updating vocabulary file: {emptyCdmFile}"
+      )
+    )
+    arrow::write_parquet(
+      newVocabFile,
+      sink = emptyCdmFile,
+    )
+  }
 }
 
 
@@ -772,4 +758,5 @@ assertVocabFiles <- function(
 #                                                                                                                   "varchar(max)", "integer", "varchar(max)", "integer", "date")), row.names = c(NA,
 #                                                                                                                                                                                                 -432L), class = c("tbl_df", "tbl", "data.frame"))
 
-# }
+  # }
+  
