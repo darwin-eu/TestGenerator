@@ -68,7 +68,7 @@ downloadTestData <- function(
     )
     withr::with_options(
       list(
-        timeout = 20000
+        timeout = 1000000
       ), {
       utils::download.file(
         url = remoteResource,

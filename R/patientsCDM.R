@@ -156,10 +156,10 @@ patientsCDM <- function(
   # Load empty cdm --------------------------------------------------------------
   conn <- DBI::dbConnect(
     duckdb::duckdb(
-      CDMConnector::eunomiaDir(
-        datasetName = "empty_cdm",
-        cdmVersion = cdmVersion
-      )
+      # CDMConnector::eunomiaDir(
+      #   datasetName = "empty_cdm",
+      #   cdmVersion = cdmVersion
+      # )
     )
   )
   cdm <- CDMConnector::cdmFromCon(
