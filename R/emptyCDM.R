@@ -1,3 +1,333 @@
+connectEmptyCdm <- function(
+  emptyCdmName,
+  cdmVersion = "5.4"
+) {
+  if (!dir.exists(Sys.getenv("TESTGENERATOR_DIR"))) {
+    cli::cli_abort(
+      "Set the `TESTGENERATOR_DIR` environment variable in your .Renviron file."
+    )
+  }
+  rlang::check_installed("duckdb")
+  checkmate::assertChoice(
+    emptyCdmName,
+    choices = availableLocalVocabs()
+  )
+  # duckdb database are tied to a specific version of duckdb until it reaches v1.0
+  # duckdbVersion <- substr(utils::packageVersion("duckdb"), 1, 3)
+  emptyCdmFileNameDuckdb <- paste(
+      emptyCdmName,
+      "duckdb",
+      sep = "."
+    )
+  datasetLocation <- file.path(
+    Sys.getenv("TESTGENERATOR_DIR"),
+    emptyCdmFileNameDuckdb
+  )
+  datasetAvailable <- file.exists(
+    datasetLocation
+  )
+  emptyCdmFileNameZip <- paste(
+      emptyCdmName,
+      "zip",
+      sep = "."
+    )
+  archiveLocation <- file.path(
+    Sys.getenv("TESTGENERATOR_DIR"),
+    emptyCdmFileNameZip
+  )
+  archiveAvailable <- file.exists(
+    archiveLocation
+  )
+  if (!datasetAvailable && archiveAvailable) {
+    cli::cli_alert_info(
+      paste("Creating empty CDM database from:", archiveLocation))
+    tempFileLocation <- tempfile()
+    utils::unzip(
+      zipfile = archiveLocation,
+      exdir = tempFileLocation
+    )
+    dataFiles <- sort(
+      list.files(
+        path = tempFileLocation,
+        pattern = "*.parquet"
+      )
+    )
+    if (isFALSE(length(dataFiles) > 0)) {
+      on.exit(
+        unlink(
+          tempFileLocation,
+          recursive = TRUE
+        ),
+        add = TRUE
+      )
+      cli::cli_abort(
+        glue::glue(
+          "No .parquet files could be found in: {archiveLocation}"
+        )
+      )
+    }
+    con <- DBI::dbConnect(
+      duckdb::duckdb(
+        datasetLocation
+      )
+    )
+    # If the function is successful dbDisconnect will be called twice generating a warning.
+    # If this function is unsuccessful, still close connection on exit.
+    on.exit(
+      suppressWarnings(
+        DBI::dbDisconnect(
+          con,
+          shutdown = TRUE
+        )
+      ),
+      add = TRUE
+    )
+    on.exit(
+      unlink(
+        tempFileLocation,
+        recursive = TRUE
+      ),
+      add = TRUE
+    )
+    specs <- omopgenerics::omopTableFields(cdmVersion) |>
+      dplyr::filter(
+        .data$type %in% c("cdm_table", "achilles"
+      )
+    ) |>
+      dplyr::mutate(
+        cdm_datatype = dplyr::if_else(
+          .data$cdm_datatype == "varchar(max)", "varchar(2000)"
+          ,
+          .data$cdm_datatype
+        )
+      ) |>
+      dplyr::mutate(
+        cdm_field_name = dplyr::if_else(
+          .data$cdm_field_name == '"offset"',
+          "offset",
+          .data$cdm_field_name
+        )
+      ) |>
+      tidyr::nest(
+        col = -"cdm_table_name"
+      ) |>
+      dplyr::mutate(
+        col = purrr::map(
+          col,
+          ~stats::setNames(
+            as.character(
+              .$cdm_datatype
+            ),
+            .$cdm_field_name
+          )
+        )
+      )
+    files <- tools::file_path_sans_ext(
+      basename(
+        list.files(
+          tempFileLocation
+        )
+      )
+    )
+    tables <- specs$cdm_table_name
+
+    for (i in cli::cli_progress_along(tables)) {
+      if (isFALSE(tables[i] %in% files)) next
+
+      fields <- specs |>
+        dplyr::filter(
+          .data$cdm_table_name == specs$cdm_table_name[i]
+        ) |>
+        dplyr::pull(.data$col) |>
+        unlist()
+      DBI::dbCreateTable(
+        con,
+        .inSchema(
+          "main",
+          specs$cdm_table_name[i],
+          dbms = dbms(con)
+        ),
+        fields = fields
+      )
+      cols <- paste(
+        glue::glue(
+          '"{names(fields)}"'
+        ),
+        collapse = ", "
+      )
+      table_path <- file.path(
+        tempFileLocation,
+        paste0(
+          specs$cdm_table_name[i]
+          ,
+          ".parquet"
+        )
+      )
+      sql <- glue::glue(
+        "INSERT INTO main.{tables[i]}({cols}) SELECT {cols} FROM '{table_path}'")
+      DBI::dbExecute(
+        con,
+        sql
+      )
+    }
+    # Load any extra parquet files not in the OMOP spec (e.g. genomic extension tables)
+    extraFiles <- setdiff(
+      files,
+      tables
+    )
+    for (ef in extraFiles) {
+      table_path <- file.path(
+        tempFileLocation,
+        paste0(
+          ef,
+          ".parquet"
+        )
+      )
+      sql <- glue::glue(
+        "CREATE TABLE main.{ef} AS SELECT * FROM '{table_path}'"
+      )
+      DBI::dbExecute(
+        con,
+        sql
+      )
+    }
+    DBI::dbDisconnect(
+      con,
+      shutdown = TRUE
+    )
+  }
+  databaseFile <- tempfile(
+    fileext = ".duckdb"
+  )
+  rc <- file.copy(
+    from = datasetLocation,
+    to = databaseFile
+  )
+  if (isFALSE(rc)) {
+    rlang::abort(
+      glue::glue(
+        "File copy from {datasetLocation} to {databaseFile} failed!"
+      )
+    )
+  }
+  return(databaseFile)
+}
+
+.inSchema <- function(schema, table, dbms = NULL) {
+  checkmate::assertCharacter(schema, min.len = 1, max.len = 3, null.ok = TRUE)
+  checkmate::assertCharacter(table, len = 1, min.chars = 1)
+  checkmate::assertCharacter(dbms, len = 1, null.ok = TRUE)
+
+  if (is.null(schema)) {
+    # return temp table name
+    if (dbms == "sql server") {
+      return(DBI::Id(table = paste0("#", table)))
+    }
+    return(DBI::Id(table = table))
+  }
+
+  if ("prefix" %in% names(schema)) {
+    checkmate::assertCharacter(schema['prefix'], len = 1, min.chars = 1, pattern = "[a-zA-Z1-9_]+")
+
+    # match the case of table name
+    if (toupper(table) == table) {
+      table <- paste0(toupper(schema['prefix']), table)
+    } else {
+      table <- paste0(schema['prefix'], table)
+    }
+
+    schema <- schema[!names(schema) %in% "prefix"]
+    checkmate::assertCharacter(schema, min.len = 1, max.len = 2)
+  }
+
+  if (isFALSE(dbms %in% c("snowflake", "sql server", "spark", "bigquery", "duckdb"))) {
+    # only a few dbms support three part names
+    checkmate::assertCharacter(schema, len = 1)
+  }
+
+  schema <- unname(schema)
+
+  if (!is.null(dbms) && dbms == "duckdb" && identical(schema, "main")) {
+    out <- table
+  } else if (!is.null(dbms) && dbms == "bigquery" && length(schema) == 2) {
+    # https://github.com/darwin-eu/CDMConnector/issues/37
+    out <- paste(c(schema, table), collapse = ".")
+  } else {
+    out <- switch(length(schema),
+      DBI::Id(schema = schema, table = table),
+      DBI::Id(catalog = schema[1], schema = schema[2], table = table))
+  }
+  return(out)
+}
+
+dbms <- function(con) {
+
+  if (methods::is(con, "cdm_reference")) {
+    con <- attr(con, "dbcon")
+  } else if (methods::is(con, "Pool")) {
+    if (!rlang::is_installed("pool")) {
+      rlang::abort("Please install the pool package.")
+    }
+    con <- pool::localCheckout(con)
+  }
+
+  if (is.null(con)) {
+    return("local")
+  }
+
+  checkmate::assertClass(con, "DBIConnection")
+
+  if (!is.null(attr(con, "dbms"))) {
+    return(attr(con, "dbms"))
+  }
+
+result <- if (inherits(con, "Microsoft SQL Server")) {
+  "sql server"
+} else if (inherits(con, "RedshiftConnection")) {
+  "redshift"
+} else if (inherits(con, "PqConnection")) {
+  "postgresql"
+} else if (inherits(con, "BigQueryConnection")) {
+  "bigquery"
+} else if (inherits(con, "SQLiteConnection")) {
+  "sqlite"
+} else if (inherits(con, "duckdb_connection")) {
+  "duckdb"
+} else if (inherits(con, "Spark SQL")) {
+  "spark"
+} else if (inherits(con, "spark_connection")) {
+  "spark"
+} else if (inherits(con, "OraConnection")) {
+  "oracle"
+} else if (inherits(con, "Oracle")) {
+  "oracle"
+} else if (inherits(con, "Snowflake")) {
+  "snowflake"
+} else {
+  cli::cli_abort("Unsupported connection class. Connection has class {class(con)}")
+  supported_con <- c(
+    "Microsoft SQL Server",
+    "PqConnection",
+    "RedshiftConnection",
+    "BigQueryConnection",
+    "SQLiteConnection",
+    "duckdb_connection",
+    "Spark SQL",
+    "spark_connection",
+    "OraConnection",
+    "Oracle",
+    "Snowflake"
+  )
+  cli::cli_abort(c(
+    "Unsupported connection class",
+    "i" = "Connection has class {class(con)}",
+    "i" = "Only {supported_con} are supported"
+  ))
+}
+
+  return(result)
+}
+
 #' Create a copy of an example OMOP CDM dataset
 #'
 #' @description
@@ -146,11 +476,11 @@ emptyCDM <- function(
     on.exit(suppressWarnings(DBI::dbDisconnect(con, shutdown = TRUE)), add = TRUE)
     on.exit(unlink(tempFileLocation), add = TRUE)
 
-    specs <- omopgenerics::omopTableFields(cdmVersion) %>%
-      dplyr::filter(.data$type %in% c("cdm_table", "achilles")) %>%
-      dplyr::mutate(cdm_datatype = dplyr::if_else(.data$cdm_datatype == "varchar(max)", "varchar(2000)", .data$cdm_datatype)) %>%
-      dplyr::mutate(cdm_field_name = dplyr::if_else(.data$cdm_field_name == '"offset"', "offset", .data$cdm_field_name)) %>%
-      tidyr::nest(col = -"cdm_table_name") %>%
+    specs <- omopgenerics::omopTableFields(cdmVersion) |>
+      dplyr::filter(.data$type %in% c("cdm_table", "achilles")) |>
+      dplyr::mutate(cdm_datatype = dplyr::if_else(.data$cdm_datatype == "varchar(max)", "varchar(2000)", .data$cdm_datatype)) |>
+      dplyr::mutate(cdm_field_name = dplyr::if_else(.data$cdm_field_name == '"offset"', "offset", .data$cdm_field_name)) |>
+      tidyr::nest(col = -"cdm_table_name") |>
       dplyr::mutate(col = purrr::map(col, ~stats::setNames(as.character(.$cdm_datatype), .$cdm_field_name)))
 
     files <- tools::file_path_sans_ext(basename(list.files(unzipLocation)))
@@ -159,9 +489,9 @@ emptyCDM <- function(
     for (i in cli::cli_progress_along(tables)) {
       if (isFALSE(tables[i] %in% files)) next
 
-      fields <- specs %>%
-        dplyr::filter(.data$cdm_table_name == specs$cdm_table_name[i]) %>%
-        dplyr::pull(.data$col) %>%
+      fields <- specs |>
+        dplyr::filter(.data$cdm_table_name == specs$cdm_table_name[i]) |>
+        dplyr::pull(.data$col) |>
         unlist()
 
       DBI::dbCreateTable(con,
@@ -187,7 +517,10 @@ emptyCDM <- function(
     DBI::dbDisconnect(con, shutdown = TRUE)
   }
 
-  rc <- file.copy(from = datasetLocation, to = databaseFile)
+  rc <- file.copy(
+    from = datasetLocation,
+    to = databaseFile
+  )
   if (isFALSE(rc)) {
     rlang::abort(glue::glue("File copy from {datasetLocation} to {databaseFile} failed!"))
   }

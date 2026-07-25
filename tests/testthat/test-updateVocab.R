@@ -1,3 +1,72 @@
+test_that("updateVocab by path", {
+  skip_on_cran()
+  testgenerator_dir <- Sys.getenv(
+    "TESTGENERATOR_DIR"
+  )
+  ## FROM ATHENA ----------
+  newVocabZip <- testthat::test_path(
+    "vocabularies",
+    "v20260227_cancermodifier_omopgeneric.zip"
+  )
+  tempNewVocabDir <- testthat::test_path(
+    "vocabularies",
+    "tempNewVocabDir"
+  )
+  zip::unzip(
+    zipfile = newVocabZip,
+    exdir = tempNewVocabDir,
+    overwrite = TRUE
+  )
+  latestVocabFile <- file.path(
+      Sys.getenv(
+        "TESTGENERATOR_DIR"
+      ),
+      "empty_cdm_54_v20260227_cancermodifier_omopgenomic.zip"
+    )
+  ## Delete local versions to perform test ---------
+  unlink(latestVocabFile)
+  ## EXECUTION -----------
+  testthat::with_mocked_bindings(
+    getVocabLabel = function() "cancermodifier_omopgenomic",
+    {
+      newVocabZipFile <- updateVocab(
+        vocabPath = tempNewVocabDir,
+        cdmVersion = "5.4"
+      )
+    },
+    .package = "TestGenerator"
+  )
+
+  ## TEST ----------------
+  expect_true(
+    file.exists(
+      latestVocabFile
+    )
+  )
+  expect_true(
+    file.exists(
+      newVocabZipFile
+    )
+  )
+  cdm <- TestGenerator::patientsCDM(
+    testName = "test",
+    vocabulary = "v20260227_cancermodifier_omopgenomic",
+  )
+  CodelistGenerator::vocabularyVersion(cdm) |> 
+    expect_equal("v5.0 27-FEB-26")
+  cdm$vocabulary |> 
+    pull(vocabulary_name) |> 
+    expect_contains(
+      c("Diagnostic Modifiers of Cancer (OMOP)",
+        "OMOP Genomic vocabulary of known variants involved in disease")
+    )
+  ## CLOSE --------------
+  tempNewVocabDir |> 
+    unlink(
+      recursive = TRUE
+    )
+})
+
 test_that("updateVocab replaces correct files and output zip in the right location", {
   skip_on_cran()
   testgenerator_dir <- Sys.getenv(
@@ -44,6 +113,8 @@ test_that("updateVocab replaces correct files and output zip in the right locati
   cdm <- TestGenerator::patientsCDM(
     testName = "test"
   )
+  CodelistGenerator::vocabularyVersion(cdm) |> 
+    expect_equal("v5.0 27-FEB-26")
   ## CLOSE --------------
   tempNewVocabDir |> 
     unlink(
@@ -191,3 +262,61 @@ test_that("Error when asserting vocab names", {
   
 })
 
+test_that("Enforce cdm datatypes to arrow", {
+  skip_on_cran() 
+
+  ## FROM ATHENA ----------
+  newVocabZip <- testthat::test_path(
+    "vocabularies",
+    "v20260227.zip"
+  )
+  tempNewVocabDir <- testthat::test_path(
+    "vocabularies",
+    "tempNewVocabDir"
+  )
+  zip::unzip(
+    zipfile = newVocabZip,
+    exdir = tempNewVocabDir
+  )
+  tableNames <- list.files(
+    tempNewVocabDir
+  ) |> 
+    tolower() |> 
+    tools::file_path_sans_ext()
+  for (i in seq_along(tableNames)) {
+    browser()
+    print(tableNames[i])
+    if (tableNames[i] == "concept_cpt4") {
+      next
+    }
+    # i <- 3
+    expect_no_error({
+      tableSpec <- cdmTableSpecs(
+        cdmTableName = tableNames[i],
+        cdmVersion = "5.4"
+      )
+    })
+    expect_no_error({
+      arrowSchema <- cdmTableArrowSchema(
+        cdmTableSpec = tableSpec
+      )
+    })
+    vocabFilePath <- file.path(
+      tempNewVocabDir,
+      paste(
+        tableNames[i],
+        "csv",
+        sep = "."
+      )
+    )
+
+    cdmTableData <- vocabFilePath |>  
+      normalizePath() |>
+      arrow::read_delim_arrow(
+        delim = "\t"
+      ) |> 
+      convertVocabDates() 
+    
+  }
+  
+})

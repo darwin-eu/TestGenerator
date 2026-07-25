@@ -115,23 +115,33 @@ patientsCDM <- function(
   }
   ## Vocabulary selection ------------------------------------------------------
   cdmVersionFileName <- stringr::str_remove(cdmVersion, "\\.")
-  empty_cdm_version_vocab <- glue::glue(
+  emptyCdmName <- glue::glue(
       "empty_cdm_{cdmVersionFileName}_{vocabulary}"
     )
-  if (empty_cdm_version_vocab %in% availableLocalVocabs()) {
+  if (emptyCdmName %in% availableLocalVocabs()) {
     cli::cli_alert_info(
-      text = "Local empty cdm with matching cdm version and vocabulary found"
+      text = glue::glue(
+        "Vocabulary '{vocabulary}' available in cloud storage"
+        )
+      )
+  } else if (emptyCdmName %in% availableOnlineVocabs()) {
+    cli::cli_alert_info(
+      text = glue::glue(
+        "Vocabulary '{vocabulary}' available in cloud storage"
+        )
+      )
+    emptyCdmName <- glue::glue(
+      "empty_cdm_{cdmVersion}_{vocabulary}"
     )
-    emptyCdmPath <- file.path(
-      Sys.getenv("TESTGENERATOR_DIR"),
-      paste(
-        empty_cdm_version_vocab,
-        "zip",
-        sep = "."
+    downloadTestData(
+      datasetName = emptyCdmName,
+      pathToData = Sys.getenv(
+        "TESTGENERATOR_DIR"
+      ),
+      overwrite = TRUE
     )
-  )
   } else if (dir.exists(vocabulary)) {
-    updateVocab(
+    emptyCdmName <- updateVocab(
       vocabPath = vocabulary,
       cdmVersion = cdmVersion
     )
@@ -156,10 +166,10 @@ patientsCDM <- function(
   # Load empty cdm --------------------------------------------------------------
   conn <- DBI::dbConnect(
     duckdb::duckdb(
-      # CDMConnector::eunomiaDir(
-      #   datasetName = "empty_cdm",
-      #   cdmVersion = cdmVersion
-      # )
+      connectEmptyCdm(
+        emptyCdmName = emptyCdmName,
+        cdmVersion = cdmVersion
+      )
     )
   )
   cdm <- CDMConnector::cdmFromCon(

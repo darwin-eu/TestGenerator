@@ -95,10 +95,11 @@ updateVocab <- function(
     path = vocabPath,
     type = "csv"
   )
+  vocabLabel <- getVocabLabel()
   newVocabZipFile <- file.path(
       testgenerator_dir,
       glue::glue(
-        "empty_cdm_{cdmVersionFileFormat}_{newVocabVersion}.zip"
+        "empty_cdm_{cdmVersionFileFormat}_{newVocabVersion}_{vocabLabel}.zip"
     )
   )
   zip::zip(
@@ -157,6 +158,10 @@ assertVocabFiles <- function(
 
 }
 
+getVocabLabel <- function() {
+  readline(prompt = "Enter a label to identify the new vocabulary: ")
+}
+
 expectedVocabFiles <- function() {
   c("concept_ancestor.csv", "concept_class.csv",
      "concept_cpt4.csv", "concept_relationship.csv", "concept_synonym.csv",
@@ -175,6 +180,11 @@ availableLocalVocabs <- function() {
     testgenerator_dir
   ) |> 
     tools::file_path_sans_ext() 
+}
+
+availableOnlineVocabs <- function() {
+  c("empty_cdm_54_v20260227_cancermodifier_omopgenomic",
+    "empty_cdm_54_v20260227")
 }
 
 latestVocab <- function(cdmVersion) {
@@ -213,7 +223,7 @@ extractVocabVersion <- function(
     vocabData <- vocabFile |>
       arrow::read_delim_arrow(
         delim = "\t"
-      )
+      ) 
   }
   vocabData |> 
     dplyr::filter(
@@ -251,7 +261,8 @@ replaceVocab <- function(
       normalizePath() |>
       arrow::read_delim_arrow(
         delim = "\t"
-      )
+      ) |> 
+      convertVocabDates() 
     emptyCdmFile <- list.files(
       emptyCdmDir,
       pattern = paste0(
