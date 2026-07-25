@@ -5,8 +5,7 @@ test_that("empty_cdm_5.4.zip download", {
   ) 
   dir.create(pathToData)
   pathToZipFile <- downloadTestData(
-    datasetName = "empty_cdm_5.4",
-    cdmVersion = "5.4",
+    datasetName = "empty_cdm_54_v20260227",
     pathToData = pathToData,
     overwrite = TRUE
   )
@@ -15,7 +14,7 @@ test_that("empty_cdm_5.4.zip download", {
       pathToZipFile
     )
   )
-  unlink(pathToData)
+  unlink(pathToData, recursive = TRUE)
 })
 
 test_that("mimicIV download", {
@@ -26,7 +25,6 @@ test_that("mimicIV download", {
   dir.create(pathToData)
   pathToZipFile <- downloadTestData(
     datasetName = "mimicIV",
-    cdmVersion = "5.3",
     pathToData = pathToData,
     overwrite = TRUE
   )
@@ -35,5 +33,5 @@ test_that("mimicIV download", {
       pathToZipFile
     )
   )
-  unlink(pathToData)
+  unlink(pathToData, recursive = TRUE)
 })

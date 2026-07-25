@@ -168,7 +168,6 @@ test_that("Reading MIMIC patients CSV files and JSON creation", {
   pathToData <- tempdir()
   pathToZipFile <- downloadTestData(
     datasetName = "mimicIV",
-    cdmVersion = "5.3",
     pathToData = pathToData,
     overwrite = TRUE
   )
@@ -213,7 +212,6 @@ test_that("Mimic data Patients to CDM function", {
   cdmVersion <- "5.3"
   pathToZipFile <- downloadTestData(
     datasetName = "mimicIV",
-    cdmVersion = cdmVersion,
     pathToData = pathToData,
     overwrite = TRUE
   )
@@ -275,21 +273,42 @@ test_that("Mimic data Patients to CDM function", {
 test_that("convert ids function", {
   pathToData <- tempdir()
   cdmVersion <- "5.3"
-  pathToZipFile <- downloadTestData(datasetName = "mimicIV",
-                                    cdmVersion = cdmVersion,
-                                    pathToData = pathToData,
-                                    overwrite = TRUE)
+  pathToZipFile <- downloadTestData(
+    datasetName = "mimicIV",
+    pathToData = pathToData,
+    overwrite = TRUE
+  )
   if (!is.null(pathToZipFile)) {
-    unzip(pathToZipFile, exdir = pathToData)
-    filePath <- file.path(pathToData,
-                          "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
-                          "1_omop_data_csv")
-    cdmTables <- fileColumnCheck(filePath, cdmVersion)
-    cdmTables <- convertIds(cdmTables)
-    measurement_ids <- cdmTables$measurement %>% pull(measurement_id)
-    expect_equal(measurement_ids, seq(1, length(measurement_ids)))
-    unlink(pathToData, recursive = TRUE)
-    unlink(filePath, recursive = TRUE)
+    unzip(
+      pathToZipFile,
+      exdir = pathToData
+    )
+    filePath <- file.path(
+      pathToData,
+      "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
+      "1_omop_data_csv"
+    )
+    cdmTables <- fileColumnCheck(
+      filePath,
+      cdmVersion
+    )
+    cdmTables <- convertIds(
+      cdmTables
+    )
+    measurement_ids <- cdmTables$measurement %>%
+      pull(measurement_id)
+    expect_equal(
+      measurement_ids,
+      seq(1, length(measurement_ids))
+    )
+    unlink(
+      pathToData,
+      recursive = TRUE
+    )
+    unlink(
+      filePath,
+      recursive = TRUE
+    )
     duckdb::duckdb_shutdown(duckdb::duckdb())
   }
 })

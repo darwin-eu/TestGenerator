@@ -17,8 +17,7 @@
 #' }
 #' @export
 downloadTestData <- function(
-  datasetName = "mimicIV",
-  cdmVersion = "5.3",
+  datasetName = "empty_cdm_54_v20260227",
   pathToData = Sys.getenv("TESTGENERATOR_DIR"),
   overwrite = FALSE
 ) {
@@ -26,39 +25,54 @@ downloadTestData <- function(
     datasetName,
     choices = availableTestData()
   )
-  if (!cdmVersion %in% c("5.3", "5.4")) {
-    rlang::abort("Only CDM v5.3 and v5.3 is supported currently!")
+  zipFileName <- paste(
+    datasetName,
+    "zip",
+    sep = "."
+  )
+  zipFilePath <- file.path(
+    pathToData,
+    zipFileName
+  )
+  if (file.exists(zipFilePath)) {
+    if (isFALSE(overwrite)) {
+      rlang::inform(
+        glue::glue(
+          "Dataset already exists ({zipFilePath})\n Specify `overwrite = TRUE` to overwrite existing zip archive"
+        )
+      )
+      return(invisible())
+    }
   }
   if (is.null(pathToData) || is.na(pathToData) || pathToData == "") {
-    stop("The pathToData argument must be specified. Consider setting the TEST_DATASETS environment variable, for example in the .Renviron file.")
+    stop("The pathToData argument must be specified. Consider setting the TESTGENERATOR_DIR environment variable, for example in the .Renviron file.")
   }
   if (!dir.exists(pathToData)) {
-    dir.create(pathToData, recursive = TRUE)
-  }
-
-  zipName <- glue::glue("{datasetName}.zip")
-  if (file.exists(file.path(pathToData, zipName)) && !overwrite) {
-    rlang::inform(glue::glue("Dataset already exists ({file.path(pathToData, zipName)})\n      Specify `overwrite = TRUE` to overwrite existing zip archive"))
-    return(invisible(pathToData))
-  }
-  pathToFile <- NULL
+    dir.create(
+      pathToData,
+      recursive = TRUE
+      )
+    }
   if (datasetName == "mimicIV") {
     remoteResource <- "https://physionet.org/static/published-projects/mimic-iv-demo-omop/mimic-iv-demo-data-in-the-omop-common-data-model-0.9.zip"
   } else {
     remoteResource <- glue::glue(
-      "https://testgeneratordata.blob.core.windows.net/testgenerator-data/{zipName}"
+      "https://testgeneratordata.blob.core.windows.net/testgenerator-data/{datasetName}.zip"
     )
   }
+  
   if (!is.null(checkRemoteFileAvailable(remoteResource))) {
-    pb <- cli::cli_progress_bar(format = "[:bar] :percent :elapsed",
-                                type = "download")
-    withr::with_options(list(timeout = 5000), {
+    pb <- cli::cli_progress_bar(
+      format = "[:bar] :percent :elapsed",
+      type = "download"
+    )
+    withr::with_options(
+      list(
+        timeout = 1000000
+      ), {
       utils::download.file(
         url = remoteResource,
-        destfile = file.path(
-          pathToData,
-          zipName
-        ),
+        destfile = zipFilePath,
         mode = "wb",
         method = "auto",
         quiet = FALSE,
@@ -67,26 +81,31 @@ downloadTestData <- function(
             downloaded,
             total
           ) {
-            progress <- min(1, downloaded/total)
-            cli::cli_progress_update(id = pb, set = progress)
+            progress <- min(
+              1,
+              downloaded/total
+            )
+            cli::cli_progress_update(
+              id = pb,
+              set = progress
+            )
           }
         )
       )
     })
-    cli::cli_progress_done(id = pb)
-    pathToFile <- file.path(
-      pathToData,
-      zipName
+    cli::cli_progress_done(
+      id = pb
     )
-    assertFileExists(pathToFile)
+    assertFileExists(zipFilePath)
   } 
-  return(pathToFile)
-}
-
+  return(zipFilePath)
+} 
 availableTestData <- function() {
-  c("empty_cdm_5.3", "empty_cdm_5.4", "mimicIV")
+  c("empty_cdm_54_v20260227",
+    "empty_cdm_53_v20220622",
+    "mimicIV"
+  )
 }
-
 #' Check if a given remote file is available for download
 #'
 #' @param remoteFile a remote resource
@@ -121,3 +140,4 @@ checkRemoteFileAvailable <- function(remoteFile) {
   }
   return("success")
 }
+  
