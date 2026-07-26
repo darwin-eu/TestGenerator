@@ -28,10 +28,12 @@ test_that("updateVocab by path", {
     ) |> 
     pull(concept_id) |> 
     expect_contains(
-        c(1635160L,
-        1635187L,
-        1633469L,
-        1634637L)
+        c(
+          1635160L,
+          1635187L,
+          1633469L,
+          1634637L
+        )
     )
   latestVocabFile <- file.path(
       Sys.getenv(
