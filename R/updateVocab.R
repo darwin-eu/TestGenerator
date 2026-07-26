@@ -260,6 +260,7 @@ replaceVocab <- function(
       ) |> 
       normalizePath() |>
       arrow::read_delim_arrow(
+        # delim = ","
         delim = "\t"
       ) |> 
       convertVocabDates() 
