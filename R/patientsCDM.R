@@ -131,7 +131,7 @@ patientsCDM <- function(
         )
       )
     emptyCdmName <- glue::glue(
-      "empty_cdm_{cdmVersion}_{vocabulary}"
+      "empty_cdm_{cdmVersionFileName}_{vocabulary}"
     )
     downloadTestData(
       datasetName = emptyCdmName,
@@ -153,7 +153,7 @@ patientsCDM <- function(
       )
     )
     emptyCdmName <- glue::glue(
-      "empty_cdm_{cdmVersion}_{latestVocab(cdmVersion)}"
+      "empty_cdm_{cdmVersionFileName}_{latestVocab(cdmVersion)}"
     )
     downloadTestData(
       datasetName = emptyCdmName,

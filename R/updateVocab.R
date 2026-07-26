@@ -99,7 +99,7 @@ updateVocab <- function(
   newVocabZipFile <- file.path(
       testgenerator_dir,
       glue::glue(
-        "empty_cdm_{cdmVersionFileFormat}_{newVocabVersion}_{vocabLabel}.zip"
+        "empty_cdm_{cdmVersionFileFormat}_{newVocabVersion}{vocabLabel}.zip"
     )
   )
   zip::zip(
@@ -159,8 +159,19 @@ assertVocabFiles <- function(
 }
 
 getVocabLabel <- function() {
-  readline(prompt = "Enter a label to identify the new vocabulary: ")
-}
+  label <- readline(
+    prompt = "Enter a label to identify the new vocabulary: "
+  )
+  if (label != "") {
+    underscore_label <- paste0(
+      "_",
+      label
+    ) 
+  } else {
+    underscore_label <- ""
+  }
+  return(underscore_label)
+  }
 
 expectedVocabFiles <- function() {
   c("concept_ancestor.csv", "concept_class.csv",
@@ -260,6 +271,7 @@ replaceVocab <- function(
       ) |> 
       normalizePath() |>
       arrow::read_delim_arrow(
+        # delim = ","
         delim = "\t"
       ) |> 
       convertVocabDates() 

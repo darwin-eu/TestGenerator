@@ -10,7 +10,7 @@ test_that("Patients to CDM sqlserver and check cdm reference has attributes", {
     if (!is.null(cdm)) {
       TestGenerator::cleanupTestCdm(cdm)
     }
-  }, add = TRUE)
+  }, add = TRUE) 
   cdmVersion <- "5.4"
   filePath <- testthat::test_path(
     "test_cdm_data_pregnancy.xlsx"
