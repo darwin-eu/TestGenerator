@@ -36,7 +36,7 @@ patientsCDM <- function(
   pathJson = NULL,
   testName = NULL,
   cdmVersion = "5.4",
-  vocabulary = "v20260227",
+  vocabulary = "v20260227_complete",
   cdmName = NULL,
   dbms = "duckdb",
   writeSchema = NULL
