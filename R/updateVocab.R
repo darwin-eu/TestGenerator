@@ -194,7 +194,8 @@ availableLocalVocabs <- function() {
 }
 
 availableOnlineVocabs <- function() {
-  c("empty_cdm_54_v20260227_cancermodifier_omopgenomic",
+  c("empty_cdm_54_v20260227_complete",
+    "empty_cdm_54_v20260227_cancermodifier_omopgenomic",
     "empty_cdm_54_v20260227")
 }
 
