@@ -99,7 +99,7 @@ updateVocab <- function(
   newVocabZipFile <- file.path(
       testgenerator_dir,
       glue::glue(
-        "empty_cdm_{cdmVersionFileFormat}_{newVocabVersion}{vocabLabel}.zip"
+        "empty_cdm_{cdmVersionFileFormat}_{newVocabVersion}_{vocabLabel}.zip"
     )
   )
   zip::zip(
