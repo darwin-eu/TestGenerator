@@ -149,7 +149,7 @@ patientsCDM <- function(
     cli::cli_alert(
       text = c(
         "x" = "No vocabulary '{vocabulary}' could be found",
-        "i" = "Downloading the latest vocabulary available {latestVocab(cdmVersion)} in cloud storage for cdm v{cdmVersion}"
+        "i" = "Downloading the latest vocabulary available {latestVocab(cdmVersion)} from cloud storage for cdm v{cdmVersion}"
       )
     )
     emptyCdmName <- glue::glue(

@@ -101,7 +101,9 @@ downloadTestData <- function(
   return(zipFilePath)
 } 
 availableTestData <- function() {
-  c("empty_cdm_54_v20260227",
+  c("empty_cdm_54_v20260227_complete",
+    "empty_cdm_54_v20260227_cancermodifier_omopgeneric",
+    "empty_cdm_54_v20260227",
     "empty_cdm_53_v20220622",
     "mimicIV"
   )

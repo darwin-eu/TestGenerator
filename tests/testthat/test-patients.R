@@ -1,3 +1,86 @@
+test_that("download complete vocab successful", {
+  skip_on_cran()
+  testgenerator_dir <- Sys.getenv(
+    "TESTGENERATOR_DIR"
+  )
+  ## FROM ATHENA ----------
+  latestVocabFile <- file.path(
+      Sys.getenv(
+        "TESTGENERATOR_DIR"
+      ),
+      "empty_cdm_54_v20260227_complete.zip"
+    )
+  ## Delete local versions to perform test ---------
+  unlink(latestVocabFile)
+  latestVocabFileDuckdb <- file.path(
+      Sys.getenv(
+        "TESTGENERATOR_DIR"
+      ),
+      "empty_cdm_54_v20260227_complete.duckdb"
+    )
+  ## Delete local versions to perform test ---------
+  unlink(latestVocabFileDuckdb)
+  ## EXECUTION -----------
+  testName <- "cancer_modifier_stages"
+  cdm <- TestGenerator::patientsCDM(
+    testName = testName,
+    vocabulary = "v20260227_complete",
+  )
+  CodelistGenerator::vocabularyVersion(cdm) |> 
+    expect_equal("v5.0 27-FEB-26")
+  cdm$vocabulary |> 
+    pull(vocabulary_name) |> 
+    expect_contains(
+      c("Diagnostic Modifiers of Cancer (OMOP)",
+        "OMOP Genomic vocabulary of known variants involved in disease")
+    )
+  cdm$stages <- CohortConstructor::conceptCohort(
+    cdm,
+    conceptSet = list(
+      cancer_stage = c(
+        1635160L,
+        1635187L,
+        1633469L,
+        1634637L
+    )
+    ),
+    name = "stages"
+  )
+  cdm$stages |> 
+    collect() |> 
+    pull(subject_id) |> 
+    unique() |>  
+    expect_length(4)
+
+  # If changing the vocabulary, no counts in stages cohorts
+  cdm <- TestGenerator::patientsCDM(
+    testName = testName,
+    vocabulary = "v20260227"
+  )
+  cdm$stages <- CohortConstructor::conceptCohort(
+    cdm,
+    conceptSet = list(
+      cancer_stage = c(
+        1635160L,
+        1635187L,
+        1633469L,
+        1634637L
+    )
+    ),
+    name = "stages"
+  )
+  cdm$stages |> 
+    collect() |> 
+    pull(subject_id) |> 
+    unique() |>  
+    expect_length(0)
+  ## CLOSE --------------
+  tempNewVocabDir |> 
+    unlink(
+      recursive = TRUE
+    )
+})
+
 test_that("checkTablesColumns function works csv with test data", {
   filePath <- testthat::test_path("test_cdm_data.xlsx")
   checkmate::assertCharacter(filePath)
