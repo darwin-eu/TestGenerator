@@ -14,7 +14,7 @@
 #' }
 #'
 #' @return A zip folder with a new vocabulary to the TESTGENERATOR_DIR with the following name: 'empty_cdm_{cdmVersion}_{vocabVersion}.zip"
-#' @importFrom arrow
+#' @importFrom arrow read_delim_arrow read_parquet write_parquet
 #' @importFrom checkmate assertDirectoryExists assertChoice
 #' @importFrom stringr str_remove
 #' @importFrom glue glue
