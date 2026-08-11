@@ -1,9 +1,16 @@
 #' Pushes test population into a blank CDM.
 #'
-#' @param pathJson Directory where the sample populations in json are located. If NULL, gets the default inst/testCases directory.
-#' @param testName Name of the sample population JSON file. If NULL it will push the first sample population in the testCases directory.
+#' @param pathJson Directory where the sample populations in json are located. 
+#' If NULL, gets the default inst/testCases directory.
+#' @param testName Name of the sample population JSON file. If NULL it will 
+#' push the first sample population in the testCases directory.
 #' @param cdmVersion cdm version, default "5.4".
-#' @param vocabulary It defaults to the most complete version of the vocabulary from ATHENA. Other standard vocabularies can be selected such the default vocabulary from ATHENA "v20260227" or "cancermodifier_omopgenomic". Also it accepts a path to a folder to a custom vocabulary downloaded from ATHENA and a local empty cdm with this vocabulary will be added to the EUNOMAIA_DIR folder.
+#' @param vocabulary It defaults to the most complete version of the vocabulary 
+#' from ATHENA. Other standard vocabularies can be selected such the default 
+#' vocabulary from ATHENA "v20260227" or "cancermodifier_omopgenomic". Also it 
+#' accepts a path to a folder to a custom vocabulary downloaded from ATHENA 
+#' and a local empty cdm with this vocabulary will be added to the EUNOMAIA_DIR 
+#' folder.
 #' @param cdmName Name of the cdm, default NULL.
 #' @param dbms Database management system to use. One of "duckdb", "databricks",
 #'   "sqlserver" or "postgresql". Default is "duckdb" which creates a local
@@ -25,7 +32,7 @@
 #' @importFrom omopgenerics insertTable
 #'
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' filePath <- system.file("extdata", "testPatientsRSV.xlsx", package = "TestGenerator")
 #' TestGenerator::readPatients(filePath = filePath, outputPath = tempdir())
 #' cdm <- TestGenerator::patientsCDM(pathJson = tempdir(), testName = "test")
