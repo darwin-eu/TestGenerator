@@ -8,7 +8,7 @@ patientsCDM(
   pathJson = NULL,
   testName = NULL,
   cdmVersion = "5.4",
-  vocabulary = "latest",
+  vocabulary = "v20260227_complete",
   cdmName = NULL,
   dbms = "duckdb",
   writeSchema = NULL

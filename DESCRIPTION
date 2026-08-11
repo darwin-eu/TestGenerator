@@ -17,6 +17,7 @@ RoxygenNote: 7.3.3
 Depends:
     R (>= 4.1.0)
 Imports: 
+    arrow,
     jsonlite,
     readxl,
     readr,
@@ -36,7 +37,8 @@ Imports:
     RPostgres,
     fs,
     stringr,
-    usethis
+    usethis,
+    zip
 Suggests: 
     knitr,
     rmarkdown,
