@@ -25,6 +25,7 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
+      TESTGENERATOR_DIR: ${{ runner.temp }}/TESTGENERATOR_DIR
 
     steps:
       - uses: actions/checkout@v3
@@ -36,6 +37,10 @@ jobs:
           r-version: ${{ matrix.config.r }}
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
+
+      - name: Create TestGenerator data directory
+        run: dir.create(Sys.getenv("TESTGENERATOR_DIR"), recursive = TRUE)
+        shell: Rscript {0}
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:

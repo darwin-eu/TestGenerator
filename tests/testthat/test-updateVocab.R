@@ -1,4 +1,4 @@
-test_that("updateVocab by path", {
+test_that("updateVocab by path complete", {
   skip_on_cran()
   testgenerator_dir <- Sys.getenv(
     "TESTGENERATOR_DIR"
@@ -335,7 +335,7 @@ test_that("updateVocab replaces correct files and output zip in the right locati
       Sys.getenv(
         "TESTGENERATOR_DIR"
       ),
-      "empty_cdm_54_v20260227.zip"
+      "empty_cdm_54_v20260227_.zip"
     )
   ## Delete local versions to perform test ---------
   unlink(latestVocabFile)
