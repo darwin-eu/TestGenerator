@@ -254,9 +254,9 @@ test_that("updateVocab by path", {
   #       - tnms_7th_edition_base (concept ID: 1634637) on 2012-01-01       
   #       "
   # )
-  patientGenerator$save(
-    name = testName
-  )
+  # patientGenerator$save(
+  #   name = testName
+  # )
   cdm <- TestGenerator::patientsCDM(
     testName = testName,
     vocabulary = "v20260227_cancermodifier_omopgenomic",

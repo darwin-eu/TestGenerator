@@ -60,6 +60,7 @@ patientsCDM <- function(
       pathJson = pathJson,
       testName = testName,
       cdmVersion = cdmVersion,
+      vocabulary = vocabulary,
       cdmName = cdmName,
       dbms = dbms,
       writeSchema = writeSchema

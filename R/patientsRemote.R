@@ -1,5 +1,13 @@
 # Internal: create test CDM on a remote database
-.patientsCDM_remote <- function(pathJson, testName, cdmVersion, cdmName, dbms, writeSchema = NULL) {
+.patientsCDM_remote <- function(
+  pathJson,
+  testName,
+  cdmVersion,
+  vocabulary,
+  cdmName,
+  dbms,
+  writeSchema = NULL
+) {
 
   n_steps <- 5L
 
@@ -9,6 +17,7 @@
     pathJson = pathJson,
     testName = testName,
     cdmVersion = cdmVersion,
+    vocabulary = vocabulary,
     cdmName = cdmName,
     dbms = "duckdb"
   )
