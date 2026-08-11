@@ -15,8 +15,11 @@
 # limitations under the License.
 utils::globalVariables(c("cdmTableName",
                          "cdmFieldName",
+                         "cdm_table_name",
                          "createCdmDeath",
                          "db",
+                         "vocabulary_name",
+                         "vocabulary_version",
                          "subject_id",
                          "cohort_start_date",
                          "cohort",

@@ -2,8 +2,6 @@
 #'
 #' @param datasetName The data set name. Available sets can be retrieved from
 #' `TestGenerator::availableTestData()` 
-#' @param cdmVersion The OMOP CDM version. This version will appear in the suffix of the data file,
-#'  for example: synpuf_5.3.zip. Default: '5.3'
 #' @param pathToData The path where the test data will be stored
 #' @param overwrite Control whether the existing archive file will be overwritten should it already exist.
 #' @return

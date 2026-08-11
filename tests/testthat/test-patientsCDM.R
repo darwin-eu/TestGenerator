@@ -1,5 +1,6 @@
 test_that("download complete vocab successful", {
   skip_on_cran()
+  skip_if_not_installed("CodelistGenerator")
   testgenerator_dir <- Sys.getenv(
     "TESTGENERATOR_DIR"
   )
@@ -55,7 +56,7 @@ test_that("download complete vocab successful", {
   # If changing the vocabulary, no counts in stages cohorts
   cdm <- TestGenerator::patientsCDM(
     testName = testName,
-    vocabulary = "v20260227"
+    vocabulary = "v20260227_complete"
   )
   cdm$stages <- CohortConstructor::conceptCohort(
     cdm,

@@ -1,5 +1,6 @@
 test_that("updateVocab by path complete", {
   skip_on_cran()
+  skip_if_not_installed("CodelistGenerator")
   testgenerator_dir <- Sys.getenv(
     "TESTGENERATOR_DIR"
   )
@@ -157,6 +158,7 @@ test_that("updateVocab by path complete", {
 
 test_that("updateVocab by path", {
   skip_on_cran()
+  skip_if_not_installed("CodelistGenerator")
   testgenerator_dir <- Sys.getenv(
     "TESTGENERATOR_DIR"
   )
