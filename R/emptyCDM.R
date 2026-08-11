@@ -262,9 +262,9 @@ connectEmptyCdm <- function(
 
 dbms <- function(con) {
 
-  if (methods::is(con, "cdm_reference")) {
+  if (inherits(con, "cdm_reference")) {
     con <- attr(con, "dbcon")
-  } else if (methods::is(con, "Pool")) {
+  } else if (inherits(con, "Pool")) {
     if (!rlang::is_installed("pool")) {
       rlang::abort("Please install the pool package.")
     }
@@ -432,7 +432,7 @@ emptyCDM <- function(
 
   checkmate::assertChoice(
     datasetName,
-    choices = exampleDatasets()
+    choices = CDMConnector::exampleDatasets()
   )
 
   if (datasetName == "delphi-100k") {

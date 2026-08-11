@@ -28,9 +28,11 @@ Imports:
     glue,
     duckdb,
     cli,
+    lubridate,
+    purrr,
     rlang,
+    tidyr,
     withr,
-    tibble,
     testthat,
     openxlsx,
     omopgenerics,
@@ -40,11 +42,13 @@ Imports:
     usethis,
     zip
 Suggests: 
+    CodelistGenerator,
     knitr,
     rmarkdown,
     curl,
     httr,
     odbc,
+    pool,
     CohortConstructor
 VignetteBuilder: knitr
 Config/testthat/edition: 3

@@ -24,7 +24,7 @@ cdmTableSpecs <- function(
     tidyr::nest(col = -"cdm_table_name") |>
     dplyr::mutate(col = purrr::map(col, ~stats::setNames(as.character(.$cdm_datatype), .$cdm_field_name))) |> 
     dplyr::filter(
-      cdm_table_name == cdmTableName
+      .data$cdm_table_name == cdmTableName
     ) |> 
     dplyr::pull(col) |> 
     unlist()
@@ -42,15 +42,15 @@ cdmTableArrowSchema <- function(cdmTableSpec) {
 arrowCdmDataTypes <- function(x) {
   x <- tolower(x)
   if (x %in% c("integer", "int")) return(arrow::int32())
-  if (x %in% c("bigint")) return(int64())
+  if (x %in% c("bigint")) return(arrow::int64())
   if (x %in% c("float", "double")) return(arrow::float64())
   if (x %in% c("date")) return(arrow::date32())
-  if (x %in% c("datetime", "timestamp")) return(timestamp("us"))
+  if (x %in% c("datetime", "timestamp")) return(arrow::timestamp("us"))
   if (stringr::str_detect(x, "^varchar\\(")) return(arrow::string())
   arrow::string()
 }
 
-emptyCDM <- function(conn, cdm) {
+truncateCdmTables <- function(conn, cdm) {
 
   for (table_name in names(cdm)) {
     if (table_name %in% c("person",
