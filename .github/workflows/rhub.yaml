@@ -49,9 +49,13 @@ jobs:
         config: ${{ fromJson(needs.setup.outputs.containers) }}
     container:
       image: ${{ matrix.config.container }}
+    env:
+      TESTGENERATOR_DIR: ${{ runner.temp }}/TESTGENERATOR_DIR
 
     steps:
       - uses: r-hub/actions/checkout@v1
+      - name: Create TestGenerator data directory
+        run: mkdir -p "$TESTGENERATOR_DIR"
       - uses: r-hub/actions/platform-info@v1
         with:
           token: ${{ secrets.RHUB_TOKEN }}
@@ -74,6 +78,8 @@ jobs:
       fail-fast: false
       matrix:
         config: ${{ fromJson(needs.setup.outputs.platforms) }}
+    env:
+      TESTGENERATOR_DIR: ${{ runner.temp }}/TESTGENERATOR_DIR
 
     steps:
       - uses: r-hub/actions/checkout@v1
@@ -81,6 +87,9 @@ jobs:
         with:
           job-config: ${{ matrix.config.job-config }}
           token: ${{ secrets.RHUB_TOKEN }}
+      - name: Create TestGenerator data directory
+        run: dir.create(Sys.getenv("TESTGENERATOR_DIR"), recursive = TRUE)
+        shell: Rscript {0}
       - uses: r-hub/actions/platform-info@v1
         with:
           token: ${{ secrets.RHUB_TOKEN }}

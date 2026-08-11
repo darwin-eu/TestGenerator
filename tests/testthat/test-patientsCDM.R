@@ -74,11 +74,6 @@ test_that("download complete vocab successful", {
     pull(subject_id) |> 
     unique() |>  
     expect_length(0)
-  ## CLOSE --------------
-  tempNewVocabDir |> 
-    unlink(
-      recursive = TRUE
-    )
 })
 
 test_that("checkTablesColumns function works csv with test data", {

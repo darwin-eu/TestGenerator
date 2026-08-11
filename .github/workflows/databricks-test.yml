@@ -18,6 +18,7 @@ jobs:
       DATABRICKS_USER: token
       DATABRICKS_WORKSPACE: ${{ secrets.DATABRICKS_WORKSPACE != '' && secrets.DATABRICKS_WORKSPACE || 'hive_metastore' }}
       DATABRICKS_ODBC_DRIVER_URL: ${{ secrets.DATABRICKS_ODBC_DRIVER_URL != '' && secrets.DATABRICKS_ODBC_DRIVER_URL || 'https://databricks-bi-artifacts.s3.us-east-2.amazonaws.com/simbaspark-drivers/odbc/2.6.29/SimbaSparkODBC-2.6.29.1049-Debian-64bit.zip' }}
+      TESTGENERATOR_DIR: ${{ runner.temp }}/TESTGENERATOR_DIR
 
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +28,10 @@ jobs:
         with:
           r-version: '4.4.1'
           use-public-rspm: true
+
+      - name: Create TestGenerator data directory
+        run: dir.create(Sys.getenv("TESTGENERATOR_DIR"), recursive = TRUE)
+        shell: Rscript {0}
 
       - name: Install System Dependencies
         run: |
