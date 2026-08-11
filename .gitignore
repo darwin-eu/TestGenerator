@@ -16,3 +16,4 @@ AGENTS.md
 ..Rcheck
 CRAN-CI-WORKFLOW.md
 vocabularies
+*.tar.gz
