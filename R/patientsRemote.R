@@ -4,6 +4,7 @@
   testName,
   cdmVersion,
   vocabulary,
+  trimming,
   cdmName,
   dbms,
   writeSchema = NULL
@@ -27,8 +28,10 @@
   duckdb_path <- local_con@driver@dbdir
 
   # ---- Step 2: Trim vocabulary ----
-  cli::cli_progress_step("Step 2/{n_steps}: Trimming vocabulary")
-  local_cdm <- CDMConnector::cdmTrimVocabulary(local_cdm)
+  if (isTRUE(trimming)) {
+    cli::cli_progress_step("Step 2/{n_steps}: Trimming vocabulary")
+    local_cdm <- CDMConnector::cdmTrimVocabulary(local_cdm)
+  }
 
   # ---- Step 3: Connect to remote database and create schema ----
   remote_con <- .connect_remote(dbms)
@@ -72,7 +75,7 @@
 
   cli::cli_alert_success("Remote test CDM ready on {dbms}")
   return(cdm)
-}
+  }
 
 # Internal: early check that required env vars are set before doing any work
 .check_remote_env_vars <- function(dbms) {
