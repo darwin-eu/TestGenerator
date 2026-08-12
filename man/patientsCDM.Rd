@@ -9,6 +9,7 @@ patientsCDM(
   testName = NULL,
   cdmVersion = "5.4",
   vocabulary = "v20260227_complete",
+  trimming = TRUE,
   cdmName = NULL,
   dbms = "duckdb",
   writeSchema = NULL
@@ -29,6 +30,9 @@ vocabulary from ATHENA "v20260227" or "cancermodifier_omopgenomic". Also it
 accepts a path to a folder to a custom vocabulary downloaded from ATHENA 
 and a local empty cdm with this vocabulary will be added to the EUNOMAIA_DIR 
 folder.}
+
+\item{trimming}{If TRUE, the vocabulary will be trimmed if a DBMS different to 
+duckdb is selected.}
 
 \item{cdmName}{Name of the cdm, default NULL.}
 

@@ -1,3 +1,5 @@
+# TestGenerator 0.9.0
+
 # TestGenerator 0.8.0
 
 * Fixed missing `cdm_schema` attribute in `cdm_reference` when using remote databases (e.g., SQL Server).

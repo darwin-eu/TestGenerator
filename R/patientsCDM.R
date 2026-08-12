@@ -11,6 +11,8 @@
 #' accepts a path to a folder to a custom vocabulary downloaded from ATHENA 
 #' and a local empty cdm with this vocabulary will be added to the EUNOMAIA_DIR 
 #' folder.
+#' @param trimming If TRUE, the vocabulary will be trimmed if a DBMS different to 
+#' duckdb is selected. 
 #' @param cdmName Name of the cdm, default NULL.
 #' @param dbms Database management system to use. One of "duckdb", "databricks",
 #'   "sqlserver" or "postgresql". Default is "duckdb" which creates a local
@@ -30,6 +32,7 @@
 #' @importFrom jsonlite fromJSON
 #' @importFrom CDMConnector downloadEunomiaData eunomiaDir cdmFromCon
 #' @importFrom omopgenerics insertTable
+#' @importFrom checkmate assertLogical
 #'
 #' @examples
 #' \dontrun{
@@ -44,22 +47,26 @@ patientsCDM <- function(
   testName = NULL,
   cdmVersion = "5.4",
   vocabulary = "v20260227_complete",
+  trimming = TRUE,
   cdmName = NULL,
   dbms = "duckdb",
   writeSchema = NULL
 ) {
-  dbms <- match.arg(
+  checkmate::assertChoice(
     dbms,
     c("duckdb", "databricks",
       "sqlserver", "postgresql"
     )
   )
+  checkmate::assertLogical(trimming)
   if (dbms != "duckdb") {
     .check_remote_env_vars(dbms)
     return(.patientsCDM_remote(
       pathJson = pathJson,
       testName = testName,
       cdmVersion = cdmVersion,
+      vocabulary = vocabulary,
+      trimming = trimming,
       cdmName = cdmName,
       dbms = dbms,
       writeSchema = writeSchema
