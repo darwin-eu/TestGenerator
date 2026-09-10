@@ -5,7 +5,7 @@
 
 <!-- badges: start -->
 
-[![R-CMD-check](https://github.com/darwin-eu/TestGenerator/actions/workflows/r-cmd-check.yaml/badge.svg)](https://github.com/darwin-eu/TestGenerator/actions/workflows/r-cmd-check.yaml)
+[![R-CMD-check](https://github.com/darwin-eu/TestGenerator/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/darwin-eu/TestGenerator/actions/workflows/R-CMD-check.yaml)
 [![codecov](https://codecov.io/github/darwin-eu/TestGenerator/branch/main/graph/badge.svg)](https://app.codecov.io/github/darwin-eu/TestGenerator?branch=main)
 [![CRAN
 status](https://www.r-pkg.org/badges/version/TestGenerator)](https://CRAN.R-project.org/package=TestGenerator)
@@ -23,10 +23,10 @@ duration? It only takes one incorrect parameter to get incoherent
 results in a pharmacoepidemiological study, and testing calculations on
 huge, complex databases is very challenging.
 
-That is why TestGenerator is useful: it lets you push a small sample of
-patients to unit test a study on the OMOP CDM. It includes tools to
-create a blank CDM with a complete vocabulary and check whether the code
-is doing what we expect in very specific cases.
+That is where TestGenerator can help: it lets you push a small set of
+synthetic patient data into a blank CDM reference with a complete
+vocabulary. You can then use this controlled implementation to test
+specific calculations before running them on a large, complex database.
 
 This package is based on the unit tests written for the [Erasmus MC
 Ranitidine
@@ -42,116 +42,96 @@ install.packages("TestGenerator")
 
 ## Basic workflow
 
-TestGenerator starts from a small patient dataset. The data can be
-stored in an Excel workbook, with one sheet per OMOP CDM table, or in a
-folder of CSV files, with one file per table.
+TestGenerator starts from a small patient dataset. If you have an
+`OPENAI_API_KEY`, you can easily generate a set of synthetic patients
+with [PatientGenerator](https://github.com/OHDSI/PatientGenerator).
 
-For help creating an Excel input from scratch, see the [Start from a
+You can also write manually a test set using an Excel workbook, with one
+sheet per OMOP-CDM table, or load a folder of CSV files, each file
+representing a table (such as the
+[MIMIC-IV](https://physionet.org/content/mimiciv/3.1/)).
+
+For help creating an Excel input from scratch, see the [start from a
 Blank Excel
 Template](https://darwin-eu.github.io/TestGenerator/articles/gettingStarted.html#start-from-a-blank-excel-template)
 section of the website.
 
-The package then converts those files into a Unit Test Definition JSON
-file. This JSON file is the object you keep in your package tests.
+From here, use `TestGenerator::readPatients()` to convert the data into
+a JSON file, which becomes an OMOP-CDM representation of your synthetic
+test patients.
 
 ``` r
 TestGenerator::readPatients(
   filePath = "inst/extdata/icu_sample_population.xlsx",
   testName = "icu_sample",
-  outputPath = "tests/testthat/testCases",
   cdmVersion = "5.4"
 )
 ```
 
-If `outputPath = NULL`, the JSON file is written to
-`tests/testthat/testCases`, which is the usual location for package
-tests.
+TestGenerator is meant to be used with the `testthat` package. The JSON
+representation of your patients will be saved by default in the tests
+folder at `testthat::test_path("testCases")`.
 
-You can also call the Excel and CSV readers directly:
+You can also read Excel and CSV data directly:
 
 ``` r
 TestGenerator::readPatients.xl(
   filePath = "inst/extdata/icu_sample_population.xlsx",
   testName = "icu_sample",
-  outputPath = "tests/testthat/testCases",
   cdmVersion = "5.4"
 )
 
 TestGenerator::readPatients.csv(
   filePath = "inst/extdata/icu_sample_population_csv",
   testName = "icu_sample",
-  outputPath = "tests/testthat/testCases",
   cdmVersion = "5.4",
   reduceLargeIds = FALSE
 )
 ```
 
-## Create a test CDM
+## Create a test CDM reference
 
-Use `patientsCDM()` to load one Unit Test Definition into a blank OMOP
-CDM. By default, this creates a local DuckDB CDM with the small patient
-population and the vocabulary needed for testing.
+Use `patientsCDM()` to load a test set in JSON format into a blank
+OMOP-CDM reference. By default, this creates a local DuckDB CDM with the
+small patient population and the vocabulary needed for testing.
 
 ``` r
 cdm <- TestGenerator::patientsCDM(
-  pathJson = "tests/testthat/testCases",
   testName = "icu_sample",
   cdmVersion = "5.4"
 )
 ```
 
-If `pathJson = NULL`, TestGenerator looks for the JSON file in
-`tests/testthat/testCases`.
-
-The example below uses the sample ICU population included in the
-package.
-
-``` r
-file_path <- system.file(
-  "extdata",
-  "icu_sample_population.xlsx",
-  package = "TestGenerator"
-)
-
-output_path <- file.path(tempdir(), "testgenerator-example")
-dir.create(output_path, recursive = TRUE, showWarnings = FALSE)
-
-TestGenerator::readPatients(
-  filePath = file_path,
-  testName = "icu_sample",
-  outputPath = output_path,
-  cdmVersion = "5.4"
-)
-
-cdm <- TestGenerator::patientsCDM(
-  pathJson = output_path,
-  testName = "icu_sample",
-  cdmVersion = "5.4"
-)
-
-DBI::dbDisconnect(CDMConnector::cdmCon(cdm), shutdown = TRUE)
-unlink(output_path, recursive = TRUE)
-```
+TestGenerator looks for the JSON file in `tests/testthat/testCases`, or
+you can use the `pathJson` parameter to define a custom location.
 
 ## Use it in a package test
 
-The most useful pattern is to keep a small JSON test case in
-`tests/testthat/testCases`, build a CDM inside a `testthat` test, run
-your study code, and assert the expected result.
+The most useful workflow is to save your JSON test cases in
+`tests/testthat/testCases`, build a CDM inside a `testthat` function and
+define your expectations.
 
 ``` r
+
 testthat::test_that("cohort construction returns the expected patients", {
+
   cdm <- TestGenerator::patientsCDM(
-    pathJson = "tests/testthat/testCases",
-    testName = "icu_sample",
     cdmVersion = "5.4"
   )
+
   withr::defer(
-    DBI::dbDisconnect(CDMConnector::cdmCon(cdm), shutdown = TRUE)
+    DBI::dbDisconnect(
+      CDMConnector::cdmCon(cdm),
+      shutdown = TRUE
+      )
   )
 
   cohort_set <- CDMConnector::readCohortSet(
-    system.file("extdata", "test_cohorts", package = "TestGenerator")
+    system.file(
+      "extdata",
+      "test_cohorts",
+      package = "TestGenerator"
+      )
   )
 
   cdm <- CDMConnector::generateCohortSet(
@@ -170,7 +150,7 @@ testthat::test_that("cohort construction returns the expected patients", {
 })
 ```
 
-The exact expectation should come from the micro population you
+The exact expectation should come from the micro-population you
 designed. Good tests usually check subject counts, inclusion or
 exclusion rules, cohort dates, or treatment durations that are easy to
 verify by hand.
