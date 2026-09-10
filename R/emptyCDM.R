@@ -50,6 +50,8 @@ connectEmptyCdm <- function(
       list.files(
         path = tempFileLocation,
         pattern = "*.parquet"
+        # ,
+        # recursive = TRUE
       )
     )
     if (isFALSE(length(dataFiles) > 0)) {

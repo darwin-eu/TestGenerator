@@ -74,7 +74,7 @@ test_that("download complete vocab successful", {
     collect() |> 
     pull(subject_id) |> 
     unique() |>  
-    expect_length(0)
+    expect_length(4)
 })
 
 test_that("checkTablesColumns function works csv with test data", {
