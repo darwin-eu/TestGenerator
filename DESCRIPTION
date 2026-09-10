@@ -1,7 +1,7 @@
 Package: TestGenerator
 Type: Package
 Title: Integration Unit Tests for Pharmacoepidemiological Studies
-Version: 0.8.0
+Version: 0.9.0
 Authors@R: c(
     person("Cesar", "Barboza", , "c.barboza@darwin-eu.org", role = c("aut", "cre"), comment = c(ORCID = "0009-0002-4453-3071")),
     person("Ioanna", "Nika", , "i.nika@darwin-eu.org", role = "aut"),
@@ -17,6 +17,7 @@ RoxygenNote: 7.3.3
 Depends:
     R (>= 4.1.0)
 Imports: 
+    arrow,
     jsonlite,
     readxl,
     readr,
@@ -27,22 +28,27 @@ Imports:
     glue,
     duckdb,
     cli,
+    lubridate,
+    purrr,
     rlang,
+    tidyr,
     withr,
-    tibble,
     testthat,
     openxlsx,
     omopgenerics,
     RPostgres,
     fs,
     stringr,
-    usethis
+    usethis,
+    zip
 Suggests: 
+    CodelistGenerator,
     knitr,
     rmarkdown,
     curl,
     httr,
     odbc,
+    pool,
     CohortConstructor
 VignetteBuilder: knitr
 Config/testthat/edition: 3

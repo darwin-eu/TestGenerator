@@ -1,4 +1,4 @@
-test_that("Patients to CDM sqlserver and check cdm reference has attributes", {
+test_that("Patients to CDM databricks and check cdm reference has attributes", {
   skip_on_cran()
   skip_if(Sys.getenv("DATABRICKS_HOST") == "")
   skip_if(Sys.getenv("DATABRICKS_TOKEN") == "")

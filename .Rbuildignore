@@ -21,3 +21,4 @@
 ^CRAN-CI-WORKFLOW\.md$
 ^\\.mailmap$
 ^AGENTS\.md$
+^tests/testthat/vocabularies$
