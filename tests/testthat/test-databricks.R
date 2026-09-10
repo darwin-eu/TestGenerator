@@ -3,6 +3,7 @@ test_that("Patients to CDM sqlserver and check cdm reference has attributes", {
   skip_if(Sys.getenv("DATABRICKS_HOST") == "")
   skip_if(Sys.getenv("DATABRICKS_TOKEN") == "")
   skip_if(Sys.getenv("DATABRICKS_HTTPPATH") == "")
+  skip_if(Sys.getenv("DATABRICKS_USER") == "")
   cdm <- NULL
   on.exit({
     if (!is.null(cdm)) {

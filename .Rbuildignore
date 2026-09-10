@@ -20,3 +20,4 @@
 ^\.claude$
 ^CRAN-CI-WORKFLOW\.md$
 ^\\.mailmap$
+^AGENTS\.md$

@@ -19,27 +19,33 @@
 #' readPatients(filePath = filePath, outputPath = tempdir())
 #'
 #' @export
-readPatients <- function(filePath = NULL,
-                         testName = "test",
-                         outputPath = NULL,
-                         cdmVersion = "5.4",
-                         extraTable = FALSE) {
+readPatients <- function(
+  filePath = NULL,
+  testName = "test",
+  outputPath = NULL,
+  cdmVersion = "5.4",
+  extraTable = FALSE
+) {
 
   checkmate::assertFileExists(filePath)
   fileExtension <- tools::file_ext(filePath)
   checkmate::assertTRUE(fileExtension %in% c("csv", "xlsx"))
 
   if (fileExtension == "csv") {
-    readPatients.csv(filePath = filePath,
-                     testName = testName,
-                     outputPath = outputPath,
-                     cdmVersion = cdmVersion)
+    readPatients.csv(
+      filePath = filePath,
+      testName = testName,
+      outputPath = outputPath,
+      cdmVersion = cdmVersion
+    )
   } else {
-    readPatients.xl(filePath = filePath,
-                    testName = testName,
-                    outputPath = outputPath,
-                    cdmVersion = cdmVersion,
-                    extraTable = extraTable)
+    readPatients.xl(
+      filePath = filePath,
+      testName = testName,
+      outputPath = outputPath,
+      cdmVersion = cdmVersion,
+      extraTable = extraTable
+    )
   }
 }
 
@@ -76,7 +82,11 @@ readPatients.xl <- function(filePath = NULL,
 
   # Check columns
 
-  cdmTables <- checkTablesColumns(cdmVersion, filePath, extraTable)
+  cdmTables <- checkTablesColumns(
+    cdmVersion,
+    filePath,
+    extraTable
+  )
 
 
   # Convert to JSON
@@ -134,10 +144,15 @@ readPatients.csv <- function(filePath = NULL,
   checkmate::assertTRUE(cdmVersion %in% c("5.3", "5.4"))
 
   # Check column
-  cdmTables <- fileColumnCheck(filePath, cdmVersion)
+  cdmTables <- fileColumnCheck(
+    filePath,
+    cdmVersion
+  )
 
   if (reduceLargeIds) {
-    cdmTables <- convertIds(cdmTables)
+    cdmTables <- convertIds(
+      cdmTables
+    )
   }
 
   # Convert to JSON
@@ -167,31 +182,50 @@ readPatients.csv <- function(filePath = NULL,
 #' @return a named list containing the loaded data
 checkTablesColumns <- function(cdmVersion, filePath, extraTable = FALSE) {
   checkmate::assertFileExists(filePath)
-
   patientTables <- readxl::excel_sheets(filePath)
-
-  expectedTables <- spec_cdm_field[[cdmVersion]] %>%
-    dplyr::pull(cdmTableName) %>%
-    unique()
-
+  expectedTables <- tolower(
+    omopgenerics::omopTables(
+      version = cdmVersion
+    )
+  )
   if (extraTable) {
-    if (!all(patientTables %in% unique(expectedTables))) {
-      nonStandardTables <- setdiff(tolower(patientTables), expectedTables)
-      cli::cli_alert_success(glue::glue("All tables are valid. Non-standard table(s) in test data: {glue::glue_collapse(nonStandardTables, sep = ', ', last = ' and ')}"))
+    if (!all(tolower(patientTables) %in% expectedTables)) {
+      nonStandardTables <- setdiff(
+        tolower(patientTables),
+        expectedTables
+      )
+      cli::cli_alert_success(
+        glue::glue(
+          "All tables are valid. Non-standard table(s) in test data: {glue::glue_collapse(nonStandardTables, sep = ', ', last = ' and ')}"
+        )
+      )
     }
   } else {
-    invalidTables <- setdiff(tolower(patientTables), expectedTables)
+    invalidTables <- setdiff(
+      tolower(patientTables),
+      expectedTables
+    )
     if (invalidTables %>% length() > 0) {
-      cli::cli_alert_danger(glue::glue("The following tables are invalid: {glue::glue_collapse(invalidTables, sep = ', ', last = ' and ')}"))
+      cli::cli_alert_danger(
+        glue::glue(
+          "The following tables are invalid: {glue::glue_collapse(invalidTables, sep = ', ', last = ' and ')}"
+        )
+      )
       stop()
     } else {
-      cli::cli_alert_success(glue::glue("All tables are valid"))
+      cli::cli_alert_success(
+        glue::glue(
+          "All tables are valid"
+        )
+      )
     }
   }
-  cdmTables <- lapply(patientTables,
-                      readxl::read_excel,
-                      path = filePath,
-                      .name_repair = tolower) # cast column names to lowercase
+  cdmTables <- lapply(
+    patientTables,
+    readxl::read_excel,
+    path = filePath,
+    .name_repair = tolower
+  ) 
   names(cdmTables) <- tolower(patientTables)
 
   return(cdmTables)
@@ -201,35 +235,47 @@ fileColumnCheck <- function(filePath, cdmVersion) {
   checkmate::assertDirectoryExists(filePath)
   checkmate::assertCharacter(cdmVersion)
   checkmate::assertTRUE(cdmVersion %in% c("5.3", "5.4"))
-  csvFiles <- list.files(filePath, pattern = ".csv", full.names = TRUE)
-  csvFilesNames <- list.files(filePath, pattern = ".csv")
-  checkmate::assertCharacter(csvFiles, any.missing = FALSE, min.len = 1)
-  checkmate::assertCharacter(csvFilesNames, any.missing = FALSE, min.len = 1)
-  currentTables <- spec_cdm_field[[cdmVersion]] %>%
-    dplyr::pull(cdmTableName) %>%
-    unique()
+  csvFiles <- list.files(
+    filePath,
+    pattern = ".csv",
+    full.names = TRUE
+  )
+  csvFilesNames <- list.files(
+    filePath,
+    pattern = ".csv"
+  )
+  currentTables <- omopgenerics::omopTables(
+    version = cdmVersion
+  )
   patientTables <- list()
   report <- list()
   for (i in 1:length(csvFiles)) {
-    tableName <- tools::file_path_sans_ext(csvFilesNames[i])
+    tableName <- tools::file_path_sans_ext(csvFilesNames[i]) |> 
+      tolower()
     if (tableName %in% currentTables) {
-      cdmTable <- readr::read_csv(csvFiles[i], show_col_types = FALSE)
-      if (nrow(cdmTable) != 0) {
-        names(cdmTable) <- tolower(names(cdmTable))
-        currentCoulumns <- names(cdmTable)
-        expectedColumns <- spec_cdm_field[[cdmVersion]] %>%
-          dplyr::filter(cdmTableName == tableName) %>%
-          dplyr::pull(cdmFieldName)
-        expectedColumns <- gsub("\"", "", expectedColumns)
-        if (all(currentCoulumns %in% expectedColumns)) {
-          patientTables[[tableName]] <- cdmTable
-        } else {
-          cli::cli_alert_danger(glue::glue("'{tableName}' table columns do not match"))
-          stop()
-        }
-      } else {
-        report[["empty"]] <- append(report[["empty"]], glue::glue("{tableName}"))
+      cdmTable <- readr::read_csv(
+        csvFiles[i],
+        show_col_types = FALSE
+      )
+      if (nrow(cdmTable) == 0) {
+        report[["empty"]] <- append(
+          report[["empty"]],
+          glue::glue("{tableName}")
+        )
       }
+      names(cdmTable) <- tolower(names(cdmTable))
+      currentCoulumns <- names(cdmTable)
+      expectedColumns <- omopgenerics::omopColumns(
+        table = tableName,
+        version = cdmVersion
+      )
+      expectedColumns <- gsub("\"", "", expectedColumns)
+      if (all(currentCoulumns %in% expectedColumns)) {
+        patientTables[[tableName]] <- cdmTable
+      } else {
+        cli::cli_alert_danger(glue::glue("'{tableName}' table columns do not match"))
+        stop()
+      } 
     }
   }
   if (!is.null(report[['empty']])) {
@@ -269,9 +315,15 @@ convertIds <- function(cdmTables) {
                          "vocabulary_concept_id")) {
 
         uniqueIdValues <- unique(cdmTables[[tables]][[columns]])
-        idValues <- abs(cdmTables[[tables]][[columns]]) %>%
+        if (all(is.na(uniqueIdValues))) {
+          next
+        }
+        idValues <- cdmTables[[tables]][[columns]] %>%
           abs() %>%
-          format(scientific = FALSE, trim = TRUE) %>%
+          format(
+            scientific = FALSE,
+            trim = TRUE
+          ) %>%
           substr(1, 9) %>%
           as.numeric()
 
@@ -279,16 +331,12 @@ convertIds <- function(cdmTables) {
           if(!tables %in% c("person_id", "visit_occurrence_id", "condition_occurrence_id")) {
             cdmTables[[tables]][[columns]] <- seq(1, length(uniqueIdValues))
             report[["notUnique"]] <- append(report[["notUnique"]], glue::glue("{tables}"))
-            # message(glue::glue("'{tables}' table with '{columns}' ids are not unique"))
-            # message(glue::glue("'{tables}' table filled out with sequence of numbers"))
           } else {
             cli::cli_alert_danger(glue::glue("'{tables}' table with '{columns}' ids are not unique and couldn't fill with num sequence"))
             stop()
           }
         } else {
           cdmTables[[tables]][[columns]] <- idValues
-          # report[["reduced"]] <- append(report[["reduced"]], glue::glue("{tables}"))
-          # message(glue::glue("'{tables}' table and '{columns}' ids reduced succesfully"))
         }
       }
     }
@@ -319,161 +367,4 @@ createOutputFolder <- function(outputPath, testName) {
     testPath <- paste0(outputPath, "/", testName, ".json")
   }
   return(testPath)
-}
-
-#' Pushes test population into a blank CDM.
-#'
-#' @param pathJson Directory where the sample populations in json are located. If NULL, gets the default inst/testCases directory.
-#' @param testName Name of the sample population JSON file. If NULL it will push the first sample population in the testCases directory.
-#' @param cdmVersion cdm version, default "5.4".
-#' @param cdmName Name of the cdm, default NULL.
-#' @param dbms Database management system to use. One of "duckdb", "databricks",
-#'   "sqlserver" or "postgresql". Default is "duckdb" which creates a local
-#'   DuckDB CDM. For remote databases the function creates the CDM locally,
-#'   trims the vocabulary, uploads to a new schema on the remote database,
-#'   and returns the remote CDM reference. Remote databases require
-#'   environment variables to be set. Call \code{usethis::edit_r_environ()}
-#'   to set them.
-#' @param writeSchema Optional schema name to use on the remote database.
-#'   If NULL (default), a unique schema is created automatically. Only used
-#'   when \code{dbms} is not "duckdb".
-#'
-#' @return A CDM reference object with a sample population.
-#' @import dplyr cli
-#' @importFrom DBI dbConnect dbAppendTable dbDisconnect dbExecute
-#' @importFrom duckdb duckdb
-#' @importFrom jsonlite fromJSON
-#' @importFrom CDMConnector downloadEunomiaData eunomiaDir cdmFromCon
-#' @importFrom omopgenerics insertTable
-#'
-#' @examples
-#' \donttest{
-#' filePath <- system.file("extdata", "testPatientsRSV.xlsx", package = "TestGenerator")
-#' TestGenerator::readPatients(filePath = filePath, outputPath = tempdir())
-#' cdm <- TestGenerator::patientsCDM(pathJson = tempdir(), testName = "test")
-#' duckdb::duckdb_shutdown(duckdb::duckdb())
-#' }
-#' @export
-patientsCDM <- function(pathJson = NULL,
-                        testName = NULL,
-                        cdmVersion = "5.4",
-                        cdmName = NULL,
-                        dbms = "duckdb",
-                        writeSchema = NULL) {
-
-  dbms <- match.arg(dbms, c("duckdb", "databricks", "sqlserver", "postgresql"))
-
-  if (dbms != "duckdb") {
-    .check_remote_env_vars(dbms)
-    return(.patientsCDM_remote(
-      pathJson = pathJson,
-      testName = testName,
-      cdmVersion = cdmVersion,
-      cdmName = cdmName,
-      dbms = dbms,
-      writeSchema = writeSchema
-    ))
-  }
-
-  if (is.null(pathJson)) {
-    outputFolder <- testthat::test_path("testCases")
-    if (dir.exists(outputFolder)) {
-      pathJson <- outputFolder
-    } else {
-      cli::cli_alert_danger("testCases not found")
-      stop()
-    }
-  }
-
-  checkmate::assertClass(pathJson, "character")
-  checkmate::assertDirectoryExists(pathJson)
-
-  if (identical(list.files(pathJson), character(0))) {
-    cli::cli_alert_danger("Directory empty. Provide Unit Test Definitions")
-    stop()
-  }
-
-  testFiles <- list.files(pathJson, pattern = ".json")
-
-  if (is.null(testName)) {
-    testName <- testFiles[1]
-  } else {
-    checkmate::checkClass(testName, "character")
-    testName <- paste0(testName, ".json")
-  }
-
-  fileName <- file.path(pathJson, testName)
-  checkmate::assertFileExists(fileName)
-
-  # Folder to download empty CDM
-
-  if (!dir.exists(Sys.getenv("EUNOMIA_DATA_FOLDER"))) {
-    Sys.setenv(EUNOMIA_DATA_FOLDER = tempdir())
-  }
-
-  # Check/Download vocabulary
-
-  vocabPath <- file.path(Sys.getenv("EUNOMIA_DATA_FOLDER"),
-                         glue::glue("empty_cdm_{cdmVersion}.zip"))
-
-  if (!file.exists(vocabPath)) {
-    CDMConnector::downloadEunomiaData(datasetName = "empty_cdm",
-                                      cdmVersion = cdmVersion,
-                                      pathToData = Sys.getenv("EUNOMIA_DATA_FOLDER"),
-                                      overwrite = TRUE)
-  }
-
-  conn <- DBI::dbConnect(duckdb::duckdb(CDMConnector::eunomiaDir(datasetName = "empty_cdm",
-                                                                 cdmVersion = cdmVersion)))
-  cdm <- CDMConnector::cdmFromCon(con = conn,
-                                  cdmSchema = "main",
-                                  writeSchema = "main",
-                                  cdmName = cdmName,
-                                  cdmVersion = cdmVersion)
-
-  # Read the JSON file into R
-  jsonData <- jsonlite::fromJSON(fileName)
-
-  # Check for the expected tables in the CDM
-  expectedTables <- spec_cdm_field[[cdmVersion]] %>%
-    dplyr::pull(cdmTableName) %>%
-    unique()
-
-  currentTables <- names(jsonData)
-
-  nonStandardTables <- setdiff(currentTables, expectedTables)
-
-  if (length(nonStandardTables) > 0) {
-    cli::cli_alert_danger(glue::glue("Non-standard table(s) in test data: {glue::glue_collapse(nonStandardTables, sep = ', ', last = ' and ')}"))
-  }
-  standardTables <- setdiff(currentTables, nonStandardTables)
-  cli::cli_alert_success(glue::glue("Standard table(s) in test data: {glue::glue_collapse(standardTables, sep = ', ', last = ' and ')}"))
-
-
-  # Check for the expected columns in the CDM
-  for (tableName in standardTables) {
-    classTable <- class(jsonData[[tableName]])
-    if (classTable == "data.frame") {
-      currentCoulumns <- names(jsonData[[tableName]])
-      expectedColumns <- spec_cdm_field[[cdmVersion]] %>%
-        dplyr::filter(cdmTableName == tableName) %>%
-        dplyr::pull(cdmFieldName)
-      jsonData[[tableName]] <- jsonData[[tableName]] %>%
-        select(currentCoulumns[currentCoulumns %in% expectedColumns])
-      patientData <- as.data.frame(jsonData[[tableName]])
-      DBI::dbAppendTable(conn, tableName, patientData)
-    }
-  }
-
-  for (tableName in nonStandardTables) {
-    patientData <- as.data.frame(jsonData[[tableName]])
-    cdm <- omopgenerics::insertTable(cdm,
-                                     tableName,
-                                     patientData,
-                                     overwrite = TRUE,
-                                     temporary = FALSE)
-  }
-
-  cli::cli_alert_success("Patients pushed to blank CDM successfully")
-  return(cdm)
 }

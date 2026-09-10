@@ -17,6 +17,7 @@ jobs:
       SQLSERVER_USER: sa
       SQLSERVER_PASSWORD: 'TestPass123!'
       SQLSERVER_PORT: 1433
+      TESTGENERATOR_DIR: ${{ runner.temp }}/TESTGENERATOR_DIR
 
     services:
       mssql:
@@ -40,6 +41,10 @@ jobs:
         with:
           r-version: '4.4.1'
           use-public-rspm: true
+
+      - name: Create TestGenerator data directory
+        run: dir.create(Sys.getenv("TESTGENERATOR_DIR"), recursive = TRUE)
+        shell: Rscript {0}
 
       - name: Install System Dependencies
         run: |

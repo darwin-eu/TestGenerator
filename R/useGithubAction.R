@@ -103,7 +103,7 @@ create_dir <- function(path) {
   if (dir.exists(path)) {
     return(invisible(FALSE))
   }
-  else if (file_exists(path)) {
+  else if (file.exists(path)) {
     stop(
       glue::glue(
         "{path} exists but is not a directory"
