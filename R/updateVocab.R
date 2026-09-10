@@ -14,6 +14,7 @@
 #' }
 #'
 #' @return A zip folder with a new vocabulary to the TESTGENERATOR_DIR with the following name: 'empty_cdm_{cdmVersion}_{vocabVersion}.zip"
+#' @importFrom arrow read_delim_arrow read_parquet write_parquet
 #' @importFrom checkmate assertDirectoryExists assertChoice
 #' @importFrom stringr str_remove
 #' @importFrom glue glue
@@ -238,10 +239,10 @@ extractVocabVersion <- function(
   }
   vocabData |> 
     dplyr::filter(
-      vocabulary_name == "OMOP Standardized Vocabularies"
+      .data$vocabulary_name == "OMOP Standardized Vocabularies"
     ) |>
     dplyr::pull(
-      vocabulary_version
+      .data$vocabulary_version
     ) |> 
     stringr::str_extract("\\d{2}-[A-Z]{3}-\\d{2}") |>
     lubridate::dmy() |>

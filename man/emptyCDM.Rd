@@ -4,7 +4,11 @@
 \alias{emptyCDM}
 \title{Create a copy of an example OMOP CDM dataset}
 \usage{
-emptyCDM(conn, cdm)
+emptyCDM(
+  datasetName = "GiBleed",
+  cdmVersion = "5.4",
+  databaseFile = tempfile(fileext = ".duckdb")
+)
 }
 \arguments{
 \item{datasetName}{One of "GiBleed" (default),

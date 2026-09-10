@@ -76,7 +76,6 @@ jobs:
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-      TESTGENERATOR_DIR: ${{ runner.temp }}/TESTGENERATOR_DIR
 
     steps:
       - name: Checkout repository
@@ -92,8 +91,13 @@ jobs:
         with:
           use-public-rspm: true
 
-      - name: Create TestGenerator data directory
-        run: dir.create(Sys.getenv("TESTGENERATOR_DIR"), recursive = TRUE)
+      - name: Configure TestGenerator data directory
+        env:
+          TESTGENERATOR_DIR: ${{ runner.temp }}/TESTGENERATOR_DIR
+        run: |
+          data_dir <- Sys.getenv("TESTGENERATOR_DIR")
+          dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
+          cat("TESTGENERATOR_DIR=", data_dir, "\n", file = Sys.getenv("GITHUB_ENV"), append = TRUE, sep = "")
         shell: Rscript {0}
 
       - name: Install dependencies

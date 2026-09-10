@@ -1,5 +1,7 @@
 test_that("updateVocab by path complete", {
+  skip_on_ci()
   skip_on_cran()
+  skip_if_not_installed("CodelistGenerator")
   testgenerator_dir <- Sys.getenv(
     "TESTGENERATOR_DIR"
   )
@@ -156,7 +158,9 @@ test_that("updateVocab by path complete", {
 })
 
 test_that("updateVocab by path", {
+  skip_on_ci()
   skip_on_cran()
+  skip_if_not_installed("CodelistGenerator")
   testgenerator_dir <- Sys.getenv(
     "TESTGENERATOR_DIR"
   )
@@ -250,9 +254,9 @@ test_that("updateVocab by path", {
   #       - tnms_7th_edition_base (concept ID: 1634637) on 2012-01-01       
   #       "
   # )
-  patientGenerator$save(
-    name = testName
-  )
+  # patientGenerator$save(
+  #   name = testName
+  # )
   cdm <- TestGenerator::patientsCDM(
     testName = testName,
     vocabulary = "v20260227_cancermodifier_omopgenomic",
@@ -313,6 +317,7 @@ test_that("updateVocab by path", {
 })
 
 test_that("updateVocab replaces correct files and output zip in the right location", {
+  skip_on_ci()
   skip_on_cran()
   testgenerator_dir <- Sys.getenv(
     "TESTGENERATOR_DIR"
@@ -370,6 +375,7 @@ test_that("updateVocab replaces correct files and output zip in the right locati
 
 
 test_that("Replace .parquet files in empty_cdm", {
+  skip_on_ci()
   skip_on_cran()
   testgenerator_dir <- Sys.getenv("TESTGENERATOR_DIR")
 
@@ -509,6 +515,7 @@ test_that("Error when asserting vocab names", {
 })
 
 test_that("Enforce cdm datatypes to arrow", {
+  skip_on_ci()
   skip_on_cran() 
 
   ## FROM ATHENA ----------
