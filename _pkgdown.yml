@@ -1,4 +1,4 @@
-url: ~
+url: https://darwin-eu.github.io/TestGenerator/
 template:
   bootstrap: 5
 
@@ -8,5 +8,6 @@ articles:
     contents:
       - gettingStarted
       - remoteDatabases
+      - setup-docker-container
       - githubActions
       - CRAN-CI-WORKFLOW

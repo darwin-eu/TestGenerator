@@ -12,7 +12,7 @@
 #' @importFrom utils download.file
 #'
 #' @examples
-#' \donttest{
+#' \dontrun{
 #' downloadTestData(pathToData = tempdir())
 #' }
 #' @export
