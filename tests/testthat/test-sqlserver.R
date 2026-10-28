@@ -54,7 +54,7 @@ test_that("Patients to CDM SQLSERVER and check cdm reference has attributes", {
 
 })
 
-test_that("Patients to CDM SQLSERVER trimming FALSE complete vocab to db", {
+test_that("Patients to CDM SQLSERVER trimming keeps extra concepts from keepConcepts", {
   skip_on_cran()
   skip_if(Sys.getenv("SQLSERVER_SERVER") == "")
   skip_if(Sys.getenv("SQLSERVER_DBNAME") == "")
@@ -68,6 +68,8 @@ test_that("Patients to CDM SQLSERVER trimming FALSE complete vocab to db", {
     }
   }, add = TRUE)
   cdmVersion <- "5.4"
+  # metformin ingredient, not present in the test patients
+  metformin <- 1503297L
   filePath <- testthat::test_path(
     "test_cdm_data_pregnancy.xlsx"
     )
@@ -84,7 +86,9 @@ test_that("Patients to CDM SQLSERVER trimming FALSE complete vocab to db", {
       testName = "pregnancy",
       cdmVersion = cdmVersion,
       vocabulary = "v20260227_complete",
-      trimming = FALSE,
+      trimming = TRUE,
+      keepConcepts = list(metformin = metformin),
+      includeDescendants = TRUE,
       dbms = "sqlserver",
       cdmName = "cdm"
     )
@@ -96,6 +100,24 @@ test_that("Patients to CDM SQLSERVER trimming FALSE complete vocab to db", {
       ) |>
     expect_true()
 
+  # Concepts not in the test patients survive trimming, with descendants
+  remoteDescendants <- cdm$concept_ancestor |>
+    dplyr::filter(.data$ancestor_concept_id == !!metformin) |>
+    dplyr::pull("descendant_concept_id")
+  expect_true(length(remoteDescendants) > 1)
+  remoteConcepts <- cdm$concept |>
+    dplyr::filter(.data$concept_id %in% !!remoteDescendants) |>
+    dplyr::pull("concept_id")
+  expect_setequal(remoteConcepts, remoteDescendants)
+
+  expect_no_error({
+    cdm$metformin <- CohortConstructor::conceptCohort(
+      cdm = cdm,
+      conceptSet = list(metformin = remoteDescendants),
+      name = "metformin")
+  })
+
+  # Concepts in the test patients are still kept
   expect_no_error({
     cdm$cohort <- CohortConstructor::conceptCohort(
       cdm = cdm,

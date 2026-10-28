@@ -5,6 +5,8 @@
   cdmVersion,
   vocabulary,
   trimming,
+  keepConcepts = NULL,
+  includeDescendants = TRUE,
   cdmName,
   dbms,
   writeSchema = NULL
@@ -30,7 +32,11 @@
   # ---- Step 2: Trim vocabulary ----
   if (isTRUE(trimming)) {
     cli::cli_progress_step("Step 2/{n_steps}: Trimming vocabulary")
-    local_cdm <- CDMConnector::cdmTrimVocabulary(local_cdm)
+    local_cdm <- .trimVocabulary(
+      cdm = local_cdm,
+      keepConcepts = keepConcepts,
+      includeDescendants = includeDescendants
+    )
   }
 
   # ---- Step 3: Connect to remote database and create schema ----
