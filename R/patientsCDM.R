@@ -12,7 +12,21 @@
 #' and a local empty cdm with this vocabulary will be added to the EUNOMAIA_DIR 
 #' folder.
 #' @param trimming If TRUE, the vocabulary will be trimmed if a DBMS different to 
-#' duckdb is selected. 
+#' duckdb is selected. Trimming keeps the concepts used by the test patients
+#' and their ancestors, plus any concepts given in `keepConcepts`.
+#' @param keepConcepts Extra concepts to keep when trimming the vocabulary,
+#' for example the concepts used in the cohort definitions under test that do
+#' not (yet) appear in the test patients. It accepts anything supported by
+#' `omopgenerics::validateConceptSetArgument()`: a numeric vector of concept
+#' ids, a (named) list of concept ids, a `codelist`, a `codelist_with_details`
+#' or a `concept_set_expression` (e.g. from `CodelistGenerator` or
+#' `omopgenerics::importConceptSetExpression()`). The concepts are resolved
+#' against the full vocabulary before trimming, and their "Maps to" targets
+#' and ancestors are also kept. Only used when `trimming = TRUE` and `dbms` is
+#' not "duckdb". Default NULL.
+#' @param includeDescendants If TRUE (default), the descendants of the concepts
+#' in `keepConcepts` are also kept. Ignored for `concept_set_expression`
+#' inputs, which use their own `descendants` flags.
 #' @param cdmName Name of the cdm, default NULL.
 #' @param dbms Database management system to use. One of "duckdb", "databricks",
 #'   "sqlserver" or "postgresql". Default is "duckdb" which creates a local
@@ -48,6 +62,8 @@ patientsCDM <- function(
   cdmVersion = "5.4",
   vocabulary = "v20260227_complete",
   trimming = TRUE,
+  keepConcepts = NULL,
+  includeDescendants = TRUE,
   cdmName = NULL,
   dbms = "duckdb",
   writeSchema = NULL
@@ -59,14 +75,23 @@ patientsCDM <- function(
     )
   )
   checkmate::assertLogical(trimming)
+  checkmate::assertLogical(includeDescendants, len = 1, any.missing = FALSE)
+  if (!is.null(keepConcepts) && (dbms == "duckdb" || isFALSE(trimming))) {
+    cli::cli_alert_info(
+      "{.arg keepConcepts} is ignored: the vocabulary is only trimmed for remote databases with {.code trimming = TRUE}."
+    )
+  }
   if (dbms != "duckdb") {
     .check_remote_env_vars(dbms)
+    requireInstall(if (dbms == "postgresql") "RPostgres" else "odbc")
     return(.patientsCDM_remote(
       pathJson = pathJson,
       testName = testName,
       cdmVersion = cdmVersion,
       vocabulary = vocabulary,
       trimming = trimming,
+      keepConcepts = keepConcepts,
+      includeDescendants = includeDescendants,
       cdmName = cdmName,
       dbms = dbms,
       writeSchema = writeSchema

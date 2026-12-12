@@ -30,7 +30,8 @@ A JSON file with sample patients inside the project directory.
 Converts a sample of patients into Unit Testing Definition JSON file.
 }
 \examples{
+\dontshow{if (requireNamespace("readxl", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 filePath <- system.file("extdata", "testPatientsRSV.xlsx", package = "TestGenerator")
 readPatients(filePath = filePath, outputPath = tempdir())
-
+\dontshow{\}) # examplesIf}
 }

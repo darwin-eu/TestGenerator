@@ -30,11 +30,12 @@ A JSON file with sample patients inside the project directory.
 Converts a sample of patients in CSV format into a Unit Testing Definition JSON file.
 }
 \examples{
+\dontshow{if (requireNamespace("readr", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 filePath <- system.file("extdata", "mimic_sample", package = "TestGenerator")
 readPatients.csv(
   filePath = filePath,
   outputPath = tempdir(),
   cdmVersion = "5.3"
   )
-
+\dontshow{\}) # examplesIf}
 }

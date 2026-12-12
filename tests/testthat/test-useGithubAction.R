@@ -1,4 +1,5 @@
 test_that("workflow files created correctly in .github/workflows", {
+  skip_if_not_installed("usethis")
 
   test_project <- file.path(
     tempdir(),

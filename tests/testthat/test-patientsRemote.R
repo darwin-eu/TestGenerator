@@ -1,8 +1,6 @@
 test_that("Patients to CDM version 5.4", {
   skip_on_cran()
   cdmVersion <- "5.4"
-  filePath <- testthat::test_path("test_cdm_data_pregnancy.xlsx")
-  TestGenerator::readPatients(filePath = filePath, testName = "pregnancy", outputPath = NULL, extraTable = TRUE)
   cdm <- TestGenerator::patientsCDM(pathJson = NULL, testName = "pregnancy", cdmVersion = cdmVersion)
   expect_equal(class(cdm), "cdm_reference")
   expect_equal(CDMConnector::snapshot(cdm) %>% dplyr::pull("cdm_version"), cdmVersion)
@@ -39,6 +37,7 @@ test_that("Databricks requires host, token, HTTP path, and user", {
 })
 
 test_that("Databricks falls back only for SQLGetPrivateProfileString errors", {
+  skip_if_not_installed("odbc")
   withr::local_envvar(c(
     DATABRICKS_HOST = "https://example.databricks.com",
     DATABRICKS_TOKEN = "token",
@@ -72,6 +71,7 @@ test_that("Databricks falls back only for SQLGetPrivateProfileString errors", {
 })
 
 test_that("Databricks does not fall back for other ODBC errors", {
+  skip_if_not_installed("odbc")
   withr::local_envvar(c(
     DATABRICKS_HOST = "https://example.databricks.com",
     DATABRICKS_TOKEN = "token",
@@ -98,4 +98,56 @@ test_that("Databricks does not fall back for other ODBC errors", {
     "authentication failed"
   )
   expect_identical(calls, 1L)
+})
+
+test_that("trimming keeps concepts given in keepConcepts", {
+  skip_on_cran()
+  newCdm <- function() {
+    TestGenerator::patientsCDM(
+      testName = "pregnancy",
+      vocabulary = "v20260227"
+    )
+  }
+  conceptIds <- function(cdm) dplyr::pull(cdm$concept, "concept_id")
+  # metformin ingredient, not present in the test patients
+  metformin <- 1503297L
+
+  cdm <- newCdm()
+  descendants <- cdm$concept_ancestor |>
+    dplyr::filter(.data$ancestor_concept_id == !!metformin) |>
+    dplyr::pull("descendant_concept_id")
+  expect_true(length(descendants) > 1)
+  expect_false(metformin %in% conceptIds(TestGenerator:::.trimVocabulary(cdm)))
+
+  cdm <- newCdm()
+  tablesBefore <- DBI::dbListTables(CDMConnector::cdmCon(cdm))
+  trimmed <- TestGenerator:::.trimVocabulary(
+    cdm,
+    keepConcepts = list(metformin = metformin)
+  )
+  expect_true(all(descendants %in% conceptIds(trimmed)))
+  expect_setequal(names(trimmed), names(cdm))
+  expect_setequal(DBI::dbListTables(CDMConnector::cdmCon(trimmed)), tablesBefore)
+
+  cdm <- newCdm()
+  trimmed <- TestGenerator:::.trimVocabulary(
+    cdm,
+    keepConcepts = metformin,
+    includeDescendants = FALSE
+  )
+  expect_true(metformin %in% conceptIds(trimmed))
+  expect_false(all(descendants %in% conceptIds(trimmed)))
+
+  cdm <- newCdm()
+  expression <- omopgenerics::newConceptSetExpression(list(
+    metformin = dplyr::tibble(
+      concept_id = metformin,
+      excluded = FALSE,
+      descendants = TRUE,
+      mapped = FALSE
+    )
+  ))
+  trimmed <- TestGenerator:::.trimVocabulary(cdm, keepConcepts = expression)
+  expect_true(all(descendants %in% conceptIds(trimmed)))
+  duckdb::duckdb_shutdown(duckdb::duckdb())
 })

@@ -10,7 +10,10 @@ connectEmptyCdm <- function(
   rlang::check_installed("duckdb")
   checkmate::assertChoice(
     emptyCdmName,
-    choices = availableLocalVocabs()
+    choices = c(
+      "empty_cdm_54_v20260227",
+      availableLocalVocabs()
+    )
   )
   # duckdb database are tied to a specific version of duckdb until it reaches v1.0
   # duckdbVersion <- substr(utils::packageVersion("duckdb"), 1, 3)

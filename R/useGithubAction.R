@@ -18,7 +18,6 @@
 #' @importFrom checkmate assertCharacter assertDirectoryExists
 #' @importFrom fs path_file
 #' @importFrom stringr str_subset
-#' @importFrom usethis proj_path
 #'
 #' @examples
 #' \dontrun{
@@ -40,6 +39,7 @@ useGithubAction <- function(
 ) {
 
   check_supported_dbms(dbms_type)
+  requireInstall("usethis")
   origin_workflows_folder <- system.file(
     "workflows",
     package = "TestGenerator"

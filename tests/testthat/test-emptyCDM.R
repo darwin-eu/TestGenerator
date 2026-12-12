@@ -1,16 +1,24 @@
-test_that("It connects to the archived empty zip file", {
-  unlink(
-    file.path(
-      Sys.getenv("TESTGENERATOR_DIR"),
-      "empty_cdm_54_v20260227.duckdb"
-    ),
-    recursive = TRUE
+test_that("connectEmptyCdm builds a DuckDB database from a local archive", {
+  skip_if_not_installed("zip")
+  cache <- withr::local_tempdir()
+  withr::local_envvar(c(TESTGENERATOR_DIR = cache))
+
+  dataset <- "empty_cdm_54_v20260227"
+  fixtureDir <- system.file(
+    "cdmTableSpecifications", "emptycdm_5.4",
+    package = "TestGenerator", mustWork = TRUE
   )
-  databaseFile <- connectEmptyCdm(
-    emptyCdmName = "empty_cdm_54_v20260227",
-    cdmVersion = "5.4"
+  zip::zipr(
+    zipfile = file.path(cache, paste0(dataset, ".zip")),
+    files = "person.parquet",
+    root = fixtureDir
   )
-  databaseFile |> 
-    file.exists() |> 
-    expect_true()
+
+  databaseFile <- connectEmptyCdm(emptyCdmName = dataset, cdmVersion = "5.4")
+  withr::defer(unlink(databaseFile))
+
+  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = databaseFile, read_only = TRUE)
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
+
+  expect_true(DBI::dbExistsTable(con, "person"))
 })

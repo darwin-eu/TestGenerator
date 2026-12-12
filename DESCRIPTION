@@ -9,7 +9,7 @@ Authors@R: c(
     person("Adam", "Black", , "black@ohdsi.org", role = "aut", comment = c(ORCID = "0000-0001-5576-8701"))
   )
 Maintainer: Cesar Barboza <c.barboza@darwin-eu.org>
-Description: An R interface to load testing data in the 'OMOP' Common Data Model ('CDM'). An input file, csv or xlsx, can be converted to a 'CDMConnector' object. This object can be used to execute and test studies that use the 'CDM' <https://www.ohdsi.org/data-standardization/>.
+Description: An R interface to load testing data in the 'OMOP' Common Data Model ('CDM'). An input file, csv or xlsx, can be converted to a 'CDMConnector' object. This object can be used to execute and test studies that use the 'CDM' <https://ohdsi.github.io/CommonDataModel/>.
 License: Apache License (>= 2)
 Encoding: UTF-8
 LazyData: true
@@ -17,10 +17,7 @@ RoxygenNote: 7.3.3
 Depends:
     R (>= 4.1.0)
 Imports: 
-    arrow,
     jsonlite,
-    readxl,
-    readr,
     CDMConnector (>= 2.5.1),
     DBI,
     dplyr,
@@ -28,20 +25,23 @@ Imports:
     glue,
     duckdb,
     cli,
-    lubridate,
     purrr,
     rlang,
     tidyr,
     withr,
     testthat,
-    openxlsx,
     omopgenerics,
-    RPostgres,
     fs,
-    stringr,
-    usethis,
-    zip
+    stringr
 Suggests: 
+    arrow,
+    lubridate,
+    openxlsx,
+    readr,
+    readxl,
+    RPostgres,
+    usethis,
+    zip,
     CodelistGenerator,
     knitr,
     rmarkdown,

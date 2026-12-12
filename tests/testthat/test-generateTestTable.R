@@ -1,4 +1,5 @@
 test_that("Valid basic table names", {
+  skip_if_not_installed("openxlsx")
 
   cdmVersion <- "5.4"
   outputFolder <- file.path(tempdir(), "testOutputExcel")
@@ -51,6 +52,7 @@ test_that("invalid cdm version", {
 
 
 test_that("output is generated with correct specifications, lower or uppercase naming should not matter", {
+  skip_if_not_installed("openxlsx")
 
   tableNames <-   tableNames <- c("person", "observation_period", "visit_occurrence",
                                   "visit_detail", "condition_occurrence", "drug_exposure",
