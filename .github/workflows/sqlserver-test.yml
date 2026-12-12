@@ -41,6 +41,15 @@ jobs:
           r-version: '4.4.1'
           use-public-rspm: true
 
+      - name: Configure TestGenerator data directory
+        env:
+          TESTGENERATOR_DIR: ${{ runner.temp }}/TESTGENERATOR_DIR
+        run: |
+          data_dir <- Sys.getenv("TESTGENERATOR_DIR")
+          dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
+          cat("TESTGENERATOR_DIR=", data_dir, "\n", file = Sys.getenv("GITHUB_ENV"), append = TRUE, sep = "")
+        shell: Rscript {0}
+
       - name: Install System Dependencies
         run: |
           set -euxo pipefail

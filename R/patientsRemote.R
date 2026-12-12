@@ -1,5 +1,16 @@
 # Internal: create test CDM on a remote database
-.patientsCDM_remote <- function(pathJson, testName, cdmVersion, cdmName, dbms, writeSchema = NULL) {
+.patientsCDM_remote <- function(
+  pathJson,
+  testName,
+  cdmVersion,
+  vocabulary,
+  trimming,
+  keepConcepts = NULL,
+  includeDescendants = TRUE,
+  cdmName,
+  dbms,
+  writeSchema = NULL
+) {
 
   n_steps <- 5L
 
@@ -9,6 +20,7 @@
     pathJson = pathJson,
     testName = testName,
     cdmVersion = cdmVersion,
+    vocabulary = vocabulary,
     cdmName = cdmName,
     dbms = "duckdb"
   )
@@ -18,8 +30,14 @@
   duckdb_path <- local_con@driver@dbdir
 
   # ---- Step 2: Trim vocabulary ----
-  cli::cli_progress_step("Step 2/{n_steps}: Trimming vocabulary")
-  local_cdm <- CDMConnector::cdmTrimVocabulary(local_cdm)
+  if (isTRUE(trimming)) {
+    cli::cli_progress_step("Step 2/{n_steps}: Trimming vocabulary")
+    local_cdm <- .trimVocabulary(
+      cdm = local_cdm,
+      keepConcepts = keepConcepts,
+      includeDescendants = includeDescendants
+    )
+  }
 
   # ---- Step 3: Connect to remote database and create schema ----
   remote_con <- .connect_remote(dbms)
@@ -63,32 +81,56 @@
 
   cli::cli_alert_success("Remote test CDM ready on {dbms}")
   return(cdm)
-}
+  }
 
 # Internal: early check that required env vars are set before doing any work
 .check_remote_env_vars <- function(dbms) {
-  required_vars <- switch(dbms,
-                          "sqlserver" = c(
-                            "SQLSERVER_SERVER",
-                            "SQLSERVER_DBNAME",
-                            "SQLSERVER_PORT",
-                            "SQLSERVER_USER",
-                            "SQLSERVER_PASSWORD"
-                          ),
-                          "postgresql" = c(
-                            "POSTGRESQL_SERVER",
-                            "POSTGRESQL_DBNAME",
-                            "POSTGRESQL_PORT",
-                            "POSTGRESQL_USER",
-                            "POSTGRESQL_PASSWORD"
-                          ),
-                          "databricks" = c(
-                            "DATABRICKS_HOST",
-                            "DATABRICKS_TOKEN",
-                            "DATABRICKS_HTTPPATH"
-                          )
+  requirements <- list(
+    sqlserver = list(
+      label = "SQL Server",
+      vars = c(
+        "SQLSERVER_SERVER",
+        "SQLSERVER_DBNAME",
+        "SQLSERVER_PORT",
+        "SQLSERVER_USER",
+        "SQLSERVER_PASSWORD"
+      )
+    ),
+    postgresql = list(
+      label = "PostgreSQL",
+      vars = c(
+        "POSTGRESQL_SERVER",
+        "POSTGRESQL_DBNAME",
+        "POSTGRESQL_PORT",
+        "POSTGRESQL_USER",
+        "POSTGRESQL_PASSWORD"
+      )
+    ),
+    databricks = list(
+      label = "Databricks",
+      vars = c(
+        "DATABRICKS_HOST",
+        "DATABRICKS_TOKEN",
+        "DATABRICKS_HTTPPATH",
+        "DATABRICKS_USER"
+      )
+    )
   )
-  .check_env_vars(required_vars, dbms)
+
+  requirement <- requirements[[dbms]]
+  if (is.null(requirement)) {
+    cli::cli_abort("Unsupported dbms: {.val {dbms}}")
+  }
+
+  missing <- requirement$vars[!nzchar(Sys.getenv(requirement$vars))]
+  if (length(missing) > 0) {
+    bullets <- stats::setNames(missing, rep("*", length(missing)))
+    cli::cli_abort(c(
+      "Missing required environment variables for {requirement$label}:",
+      bullets,
+      "i" = "Set them in your {.file .Renviron} by running {.code usethis::edit_r_environ()}"
+    ))
+  }
 }
 
 # Internal: connect to a remote database using environment variables
@@ -102,14 +144,7 @@
 }
 
 .connect_sqlserver <- function() {
-  required_vars <- c(
-    "SQLSERVER_SERVER",
-    "SQLSERVER_DBNAME",
-    "SQLSERVER_PORT",
-    "SQLSERVER_USER",
-    "SQLSERVER_PASSWORD"
-  )
-  .check_env_vars(required_vars, "SQL Server")
+  .check_remote_env_vars("sqlserver")
 
   DBI::dbConnect(
     odbc::odbc(),
@@ -124,14 +159,7 @@
 }
 
 .connect_postgresql <- function() {
-  required_vars <- c(
-    "POSTGRESQL_SERVER",
-    "POSTGRESQL_DBNAME",
-    "POSTGRESQL_PORT",
-    "POSTGRESQL_USER",
-    "POSTGRESQL_PASSWORD"
-  )
-  .check_env_vars(required_vars, "Postgresql")
+  .check_remote_env_vars("postgresql")
 
   portStr <- trimws(Sys.getenv("POSTGRESQL_PORT"))
   if (!grepl("^[0-9]+$", portStr)) {
@@ -152,42 +180,37 @@
 }
 
 .connect_databricks <- function() {
-  required_vars <- c(
-    "DATABRICKS_HOST",
-    "DATABRICKS_TOKEN",
-    "DATABRICKS_HTTPPATH",
-    "DATABRICKS_USER"
-  )
-  .check_env_vars(required_vars, "Databricks")
+  .check_remote_env_vars("databricks")
 
-  DBI::dbConnect(
-    drv = odbc::odbc(),
-    Driver = "Databricks ODBC Driver",
-    Host = sub("^https://", "", Sys.getenv("DATABRICKS_HOST")),
-    Port = 443,
-    SSL = 1,
-    ThriftTransport = 2,
-    SparkServerType = 3,
-    AuthMech = 3,
-    HTTPPath = Sys.getenv("DATABRICKS_HTTPPATH"),
-    UID = Sys.getenv("DATABRICKS_USER", "token"),
-    PWD = Sys.getenv("DATABRICKS_TOKEN"),
-    UseNativeQuery = 0,
-    bigint = "numeric"
-  )
-}
+  tryCatch(
+    DBI::dbConnect(
+      drv = odbc::odbc(),
+      Driver = "Databricks ODBC Driver",
+      Host = sub("^https://", "", Sys.getenv("DATABRICKS_HOST")),
+      Port = 443,
+      SSL = 1,
+      ThriftTransport = 2,
+      SparkServerType = 3,
+      AuthMech = 3,
+      HTTPPath = Sys.getenv("DATABRICKS_HTTPPATH"),
+      UID = Sys.getenv("DATABRICKS_USER", "token"),
+      PWD = Sys.getenv("DATABRICKS_TOKEN"),
+      UseNativeQuery = 0,
+      bigint = "numeric"
+    ),
+    error = function(e) {
+      if (!grepl("SQLGetPrivateProfileString", conditionMessage(e), fixed = TRUE)) {
+        stop(e)
+      }
 
-# Internal: check that required environment variables are set
-.check_env_vars <- function(vars, label) {
-  missing <- vars[!nzchar(Sys.getenv(vars))]
-  if (length(missing) > 0) {
-    bullets <- stats::setNames(missing, rep("*", length(missing)))
-    cli::cli_abort(c(
-      "Missing required environment variables for {label}:",
-      bullets,
-      "i" = "Set them in your {.file .Renviron} by running {.code usethis::edit_r_environ()}"
-    ))
-  }
+      cli::cli_inform("Setting up Databricks connection using the Databricks driver.")
+      DBI::dbConnect(
+        drv = odbc::databricks(),
+        httpPath = Sys.getenv("DATABRICKS_HTTPPATH"),
+        useNativeQuery = FALSE
+      )
+    }
+  )
 }
 
 # Internal: create a unique test schema on the remote database
@@ -204,8 +227,7 @@
            schema_name
          },
          "databricks" = {
-           catalog <- Sys.getenv("DATABRICKS_WORKSPACE", "hive_metastore")
-           schema <- c(catalog = catalog, schema = schema_name)
+           schema <- c(schema = schema_name)
            DBI::dbExecute(con, paste0(
              "CREATE SCHEMA IF NOT EXISTS ",
              paste(schema, collapse = ".")

@@ -30,15 +30,15 @@ jobs:
               },
               {
                 workflow_id: 'postgresql-test.yml',
-                label: 'R Package Tests (PostgreSQL)'
+                label: 'PostgreSQL Test'
               },
               {
                 workflow_id: 'databricks-test.yml',
-                label: 'R Package Tests (Spark Databricks)'
+                label: 'Spark Test'
               },
               {
                 workflow_id: 'sqlserver-test.yml',
-                label: 'R Package Tests (SQL Server)'
+                label: 'SQL Server Test'
               }
             ];
 
@@ -50,6 +50,7 @@ jobs:
                   repo,
                   workflow_id: workflow.workflow_id,
                   branch: 'develop',
+                  event: 'push',
                   head_sha: context.sha,
                   status: 'completed',
                   per_page: 100
@@ -91,6 +92,15 @@ jobs:
         with:
           use-public-rspm: true
 
+      - name: Configure TestGenerator data directory
+        env:
+          TESTGENERATOR_DIR: ${{ runner.temp }}/TESTGENERATOR_DIR
+        run: |
+          data_dir <- Sys.getenv("TESTGENERATOR_DIR")
+          dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
+          cat("TESTGENERATOR_DIR=", data_dir, "\n", file = Sys.getenv("GITHUB_ENV"), append = TRUE, sep = "")
+        shell: Rscript {0}
+
       - name: Install dependencies
         uses: r-lib/actions/setup-r-dependencies@v2
         with:
@@ -112,10 +122,28 @@ jobs:
         run: Rscript -e "urlchecker::url_check()"
 
       - name: Devtools Check (Remote and Manual)
-        run: Rscript -e "devtools::check(remote = TRUE, manual = TRUE)"
+        shell: Rscript {0}
+        run: |
+          Sys.setenv(TESTGENERATOR_DIR = tempdir())
+          devtools::check(remote = TRUE, manual = TRUE)
 
       - name: Reverse Dependency Check
-        run: Rscript -e "revdepcheck::revdep_check(num_workers = 4)"
+        shell: Rscript {0}
+        run: |
+          crancache::download_packages(
+            "PatientGenerator", destdir = tempdir(), repos = c(CRAN = "https://cloud.r-project.org")
+          )
+          revdepcheck::revdep_check(num_workers = 1)
+
+      - name: Upload reverse dependency check logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reverse-dependency-logs
+          path: |
+            revdep/failures.md
+            revdep/checks/*/*/*.Rcheck/00check.log
+            revdep/checks/*/*/*.Rcheck/tests/testthat.Rout*
 
       - name: Check Package Size
         run: |

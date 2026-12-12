@@ -18,7 +18,6 @@ read_parquet_file <- function(file) {
 #'
 #' @return An Excel file with the tables requested.
 #' @export
-#' @importFrom openxlsx createWorkbook addWorksheet writeData saveWorkbook
 generateTestTables <- function(
     tableNames = c("person", "observation_period", "visit_occurrence",
                    "visit_detail", "condition_occurrence", "drug_exposure",
@@ -63,6 +62,7 @@ generateTestTables <- function(
     stop(paste("The following filenames are invalid:", paste0(invalidTableNames, collapse = ", ")))
   }
 
+  requireInstall("openxlsx")
   if (!dir.exists(outputFolder)) {
     dir.create(outputFolder, recursive = TRUE)
   }

@@ -1,0 +1,11 @@
+"concept_id","concept_name","domain_id","vocabulary_id","concept_class_id","standard_concept","concept_code","valid_start_date","valid_end_date","invalid_reason"
+46257721,,"Measurement","CPT4","CPT4","S","0001M",20150511,20190505,
+42739901,,"Procedure","CPT4","CPT4","S","0001T",19700101,20050119,
+42740578,,"Observation","CPT4","CPT4","S","0002F",20040331,20160311,
+42739902,,"Procedure","CPT4","CPT4","S","0002T",19700101,20040331,
+42739903,,"Procedure","CPT4","CPT4","S","0003T",19700101,20070703,
+42740579,,"Observation","CPT4","CPT4",,"0003F",20040331,20050119,"D"
+42740580,,"Procedure","CPT4","CPT4","S","0004F",20040331,20160311,
+724989,,"Measurement","CPT4","CPT4","S","0004U",20180501,20190505,
+42739904,,"Procedure","CPT4","CPT4","S","0005T",19700101,20050119,
+42739905,,"Procedure","CPT4","CPT4","S","0006T",19700101,20050119,
