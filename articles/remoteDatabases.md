@@ -9,16 +9,19 @@ Databricks/Spark in production.
 The idea is the same as with local testing: you create a small,
 controlled test population, load it into a CDM, run your study code, and
 assert the expected result. The difference is that
-[`patientsCDM()`](../reference/patientsCDM.md) uploads the test CDM to a
-remote database and returns a CDM reference connected to that backend.
+[`patientsCDM()`](https://darwin-eu.github.io/TestGenerator/reference/patientsCDM.md)
+uploads the test CDM to a remote database and returns a CDM reference
+connected to that backend.
 
 ## Use `patientsCDM()` with a remote database
 
 First create a Unit Test Definition JSON file with
-[`readPatients()`](../reference/readPatients.md) or
-[`readPatients.csv()`](../reference/readPatients.csv.md). Then call
-[`patientsCDM()`](../reference/patientsCDM.md) with the backend you want
-to test.
+[`readPatients()`](https://darwin-eu.github.io/TestGenerator/reference/readPatients.md)
+or
+[`readPatients.csv()`](https://darwin-eu.github.io/TestGenerator/reference/readPatients.csv.md).
+Then call
+[`patientsCDM()`](https://darwin-eu.github.io/TestGenerator/reference/patientsCDM.md)
+with the backend you want to test.
 
 ``` r
 
@@ -40,7 +43,8 @@ The supported remote values for `dbms` are:
 | SQL Server       | `"sqlserver"`  |
 | Databricks/Spark | `"databricks"` |
 
-For remote databases, [`patientsCDM()`](../reference/patientsCDM.md)
+For remote databases,
+[`patientsCDM()`](https://darwin-eu.github.io/TestGenerator/reference/patientsCDM.md)
 creates the CDM locally first, trims the vocabulary to what the test
 population needs, uploads the result to the remote database, and returns
 the remote CDM reference. By default, TestGenerator creates a temporary
@@ -72,19 +76,16 @@ conflicts in later runs.
 
 ## Environment variables for direct use
 
-When you call [`patientsCDM()`](../reference/patientsCDM.md) directly
-against a remote database, TestGenerator reads the connection details
-from environment variables.
+When you call
+[`patientsCDM()`](https://darwin-eu.github.io/TestGenerator/reference/patientsCDM.md)
+directly against a remote database, TestGenerator reads the connection
+details from environment variables.
 
 | Backend | Required environment variables |
 |----|----|
 | PostgreSQL | `POSTGRESQL_SERVER`, `POSTGRESQL_DBNAME`, `POSTGRESQL_PORT`, `POSTGRESQL_USER`, `POSTGRESQL_PASSWORD` |
 | SQL Server | `SQLSERVER_SERVER`, `SQLSERVER_DBNAME`, `SQLSERVER_PORT`, `SQLSERVER_USER`, `SQLSERVER_PASSWORD` |
-| Databricks/Spark | `DATABRICKS_HOST`, `DATABRICKS_TOKEN`, `DATABRICKS_HTTPPATH` |
-
-For Databricks, TestGenerator also reads `DATABRICKS_USER` and
-`DATABRICKS_WORKSPACE` when they are set. If they are not set, it uses
-`token` as the user and `hive_metastore` as the workspace/catalog.
+| Databricks/Spark | `DATABRICKS_HOST`, `DATABRICKS_TOKEN`, `DATABRICKS_HTTPPATH`, `DATABRICKS_USER` |
 
 For SQL Server, TestGenerator reads `SQL_SERVER_DRIVER` when it is set.
 If it is not set, it uses `ODBC Driver 18 for SQL Server`.
@@ -107,6 +108,7 @@ SQLSERVER_PASSWORD=your-password
 DATABRICKS_HOST=https://your-workspace.cloud.databricks.com
 DATABRICKS_TOKEN=your-token
 DATABRICKS_HTTPPATH=/sql/1.0/warehouses/your-warehouse
+DATABRICKS_USER=token
 ```
 
 Use values that match your own database or Databricks workspace. The

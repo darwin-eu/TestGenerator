@@ -6,9 +6,8 @@ Download Test Data Files
 
 ``` r
 downloadTestData(
-  datasetName = "mimicIV",
-  cdmVersion = "5.3",
-  pathToData = Sys.getenv("STUDY_DATASETS"),
+  datasetName = "empty_cdm_54_v20260227",
+  pathToData = Sys.getenv("TESTGENERATOR_DIR"),
   overwrite = FALSE
 )
 ```
@@ -17,20 +16,12 @@ downloadTestData(
 
 - datasetName:
 
-  The data set name as found on
-  https://github.com/darwin-eu/EunomiaDatasets. The data set name
-  corresponds to the folder with the data set ZIP files
-
-- cdmVersion:
-
-  The OMOP CDM version. This version will appear in the suffix of the
-  data file, for example: synpuf_5.3.zip. Default: '5.3'
+  The data set name. Available sets can be retrieved from
+  \`TestGenerator::availableTestData()\`
 
 - pathToData:
 
-  The path where the Eunomia data is stored on the file system., By
-  default the value of the environment variable "EUNOMIA_DATA_FOLDER" is
-  used.
+  The path where the test data will be stored
 
 - overwrite:
 
@@ -44,8 +35,7 @@ Invisibly returns the destination if the download was successful.
 ## Examples
 
 ``` r
-# \donttest{
+if (FALSE) { # \dontrun{
 downloadTestData(pathToData = tempdir())
-#> [1] "/tmp/RtmpZC8U64/mimicIV.zip"
-# }
+} # }
 ```

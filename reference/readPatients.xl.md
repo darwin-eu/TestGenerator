@@ -21,7 +21,7 @@ readPatients.xl(
 
   Path to the test patient data in Excel format. The Excel has sheets
   that represent tables from the OMOP-CDM, e.g. person, drug_exposure,
-  condition_ocurrence, etc.
+  condition_occurrence, etc.
 
 - testName:
 

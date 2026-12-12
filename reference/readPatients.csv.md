@@ -20,8 +20,8 @@ readPatients.csv(
 - filePath:
 
   Path to the test patient data in CSV format. Multiple CSV files
-  representing tables tables from the OMOP-CDM must be provided, e.g.
-  person.csv, drug_exposure.csv, condition_ocurrence.csv, etc.
+  representing tables from the OMOP-CDM must be provided, e.g.
+  person.csv, drug_exposure.csv, condition_occurrence.csv, etc.
 
 - testName:
 

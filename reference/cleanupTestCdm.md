@@ -13,7 +13,8 @@ cleanupTestCdm(cdm)
 
 - cdm:
 
-  A CDM reference object created by [`patientsCDM()`](patientsCDM.md)
+  A CDM reference object created by
+  [`patientsCDM()`](https://darwin-eu.github.io/TestGenerator/reference/patientsCDM.md)
   with a remote database backend.
 
 ## Value

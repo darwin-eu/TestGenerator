@@ -1,8 +1,12 @@
 pandoc: 3.8.3
-pkgdown: 2.2.0
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   gettingStarted: gettingStarted.html
   githubActions: githubActions.html
   remoteDatabases: remoteDatabases.html
-last_built: 2026-05-18T09:53Z
+  setup-docker-container: setup-docker-container.html
+last_built: 2026-12-12T23:56Z
+urls:
+  reference: https://darwin-eu.github.io/TestGenerator/reference
+  article: https://darwin-eu.github.io/TestGenerator/articles

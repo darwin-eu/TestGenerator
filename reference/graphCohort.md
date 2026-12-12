@@ -1,6 +1,6 @@
 # Deprecated cohort timeline visualisation
 
-`graphCohort()` is deprecated and will be removed in a future release.
+\`graphCohort()\` is deprecated and will be removed in a future release.
 
 ## Usage
 
@@ -20,4 +20,4 @@ graphCohort(subject_id, cohorts = list())
 
 ## Value
 
-Invisibly returns `NULL`.
+Invisibly returns \`NULL\`.

@@ -1,6 +1,25 @@
 # Changelog
 
+## TestGenerator 0.9.0
+
+- [`patientsCDM()`](https://darwin-eu.github.io/TestGenerator/reference/patientsCDM.md)
+  gains `keepConcepts` and `includeDescendants` to keep extra concepts
+  (e.g. the concept sets of the cohorts under test) when the vocabulary
+  is trimmed for remote databases. Concepts are resolved with
+  [`omopgenerics::validateConceptSetArgument()`](https://darwin-eu.github.io/omopgenerics/reference/validateConceptSetArgument.html)
+  against the full vocabulary, and their descendants, ancestors and
+  “Maps to” targets are kept. The micro-population JSON is not modified.
+
+- Release checks now run the pregnancy cohort on local Spark SQL.
+
+- Tests release each temporary DuckDB file after use.
+
+- PostgreSQL tests verify that disabling vocabulary trimming preserves
+  unrelated concepts.
+
 ## TestGenerator 0.8.0
+
+CRAN release: 2026-05-26
 
 - Fixed missing `cdm_schema` attribute in `cdm_reference` when using
   remote databases (e.g., SQL Server).
@@ -8,8 +27,10 @@
 - Implemented dynamic, unique schema names (prefixed with
   `cdm_testgenerator_`) to prevent database collisions.
 
-- Fixed [`patientsCDM()`](../reference/patientsCDM.md) to ensure the
-  correct remote CDM reference is returned during the injection process.
+- Fixed
+  [`patientsCDM()`](https://darwin-eu.github.io/TestGenerator/reference/patientsCDM.md)
+  to ensure the correct remote CDM reference is returned during the
+  injection process.
 
 - Added regression tests to verify `cdm_schema` attribute presence and
   `CohortConstructor` compatibility on SQL Server.
@@ -22,7 +43,7 @@
 CRAN release: 2026-04-30
 
 - Support for PostgreSQL as a DBMS in
-  [`patientsCDM()`](../reference/patientsCDM.md)
+  [`patientsCDM()`](https://darwin-eu.github.io/TestGenerator/reference/patientsCDM.md)
 
 - Added `RPostgres` to `Imports`
 
@@ -40,8 +61,8 @@ CRAN release: 2026-04-16
 
 - Remove dependency on arrow
 
-- [`generateTestTables()`](../reference/generateTestTables.md) creates
-  the most common used tables in the Excel sheet by default
+- [`generateTestTables()`](https://darwin-eu.github.io/TestGenerator/reference/generateTestTables.md)
+  creates the most common used tables in the Excel sheet by default
 
 ## TestGenerator 0.5.0
 
@@ -55,9 +76,9 @@ CRAN release: 2026-01-14
 CRAN release: 2025-05-27
 
 - Extra tables can be added through
-  [`readPatients.xl()`](../reference/readPatients.xl.md), that table
-  then is pushed to “other tables” in the CDM reference using
-  [`patientsCDM()`](../reference/patientsCDM.md).
+  [`readPatients.xl()`](https://darwin-eu.github.io/TestGenerator/reference/readPatients.xl.md),
+  that table then is pushed to “other tables” in the CDM reference using
+  [`patientsCDM()`](https://darwin-eu.github.io/TestGenerator/reference/patientsCDM.md).
 
 ## TestGenerator 0.3.3
 
@@ -66,8 +87,8 @@ CRAN release: 2024-11-08
 - `generateTestTable()` creates an Excel file with sheets that
   correspond to OMOP-CDM tables.
 
-- [`patientsCDM()`](../reference/patientsCDM.md) now accepts `cdmName`
-  as argument to allow for custom cdm name.
+- [`patientsCDM()`](https://darwin-eu.github.io/TestGenerator/reference/patientsCDM.md)
+  now accepts `cdmName` as argument to allow for custom cdm name.
 
 - `getEmptyCDM()` returns an empty cdm object.
 
@@ -79,17 +100,17 @@ CRAN release: 2024-11-08
 
 CRAN release: 2024-05-28
 
-- [`readPatients()`](../reference/readPatients.md) now has a parameter
-  to select either Excel or CSV files as an input.
+- [`readPatients()`](https://darwin-eu.github.io/TestGenerator/reference/readPatients.md)
+  now has a parameter to select either Excel or CSV files as an input.
 
-- [`readPatients.xl()`](../reference/readPatients.xl.md) and
-  `readPatients.csv` are also exported functions for convenience.
+- [`readPatients.xl()`](https://darwin-eu.github.io/TestGenerator/reference/readPatients.xl.md)
+  and `readPatients.csv` are also exported functions for convenience.
 
-- [`graphCohort()`](../reference/graphCohort.md) provides a
-  visualisation of cohort timelines.
+- [`graphCohort()`](https://darwin-eu.github.io/TestGenerator/reference/graphCohort.md)
+  provides a visualisation of cohort timelines.
 
-- JSONS are saved in the testthat/testCases folder as default for better
-  test self-containment.
+- JSON files are saved in the testthat/testCases folder as default for
+  better test self-containment.
 
 - Tested with MIMIC database.
 

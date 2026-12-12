@@ -45,9 +45,10 @@ test case folder.
 
 ## Load the Test Population into a CDM
 
-Use [`patientsCDM()`](../reference/patientsCDM.md) to create a CDM
-reference containing the small patient population and a complete
-vocabulary. By default, the CDM is created in DuckDB.
+Use
+[`patientsCDM()`](https://darwin-eu.github.io/TestGenerator/reference/patientsCDM.md)
+to create a CDM reference containing the small patient population and a
+complete vocabulary. By default, the CDM is created in DuckDB.
 
 ``` r
 
@@ -135,7 +136,7 @@ generateTestTables(
 
 Fill in the workbook rows for the small set of patients needed by your
 test, then pass the completed workbook to
-[`readPatients()`](../reference/readPatients.md).
+[`readPatients()`](https://darwin-eu.github.io/TestGenerator/reference/readPatients.md).
 
 ## CSV Inputs
 
