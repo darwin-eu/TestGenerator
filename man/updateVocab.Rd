@@ -12,7 +12,7 @@ updateVocab(vocabPath, cdmVersion = "5.4")
 \item{cdmVersion}{"5.4" or "5.3" supported in character}
 }
 \value{
-A zip folder with a new vocabulary to the TESTGENERATOR_DIR with the following name: 'empty_cdm_{cdmVersion}_{vocabVersion}.zip"
+The path to the updated vocabulary ZIP file in \code{TESTGENERATOR_DIR}.
 }
 \description{
 `updateVocab()` will use an empty cdm and update the vocabulary tables

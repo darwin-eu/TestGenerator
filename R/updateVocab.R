@@ -13,12 +13,10 @@
 #' 
 #' }
 #'
-#' @return A zip folder with a new vocabulary to the TESTGENERATOR_DIR with the following name: 'empty_cdm_{cdmVersion}_{vocabVersion}.zip"
-#' @importFrom arrow read_delim_arrow read_parquet write_parquet
+#' @return The path to the updated vocabulary ZIP file in \code{TESTGENERATOR_DIR}.
 #' @importFrom checkmate assertDirectoryExists assertChoice
 #' @importFrom stringr str_remove
 #' @importFrom glue glue
-#' @importFrom zip zip
 #' @importFrom cli cli_alert_success
 #' 
 #' @export
@@ -49,6 +47,9 @@ updateVocab <- function(
       filePath = vocabPath,
       cdmVersion = cdmVersion
   )
+  requireInstall("arrow")
+  requireInstall("lubridate")
+  requireInstall("zip")
   cdmVersionFileFormat <- stringr::str_remove(
     "5.4",
     "\\."

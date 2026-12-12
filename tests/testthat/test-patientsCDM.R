@@ -1,6 +1,7 @@
 test_that("download complete vocab successful", {
   skip_on_cran()
   skip_if_not_installed("CodelistGenerator")
+  skip_if_not_installed("CohortConstructor")
   testgenerator_dir <- Sys.getenv(
     "TESTGENERATOR_DIR"
   )
@@ -78,6 +79,7 @@ test_that("download complete vocab successful", {
 })
 
 test_that("checkTablesColumns function works csv with test data", {
+  skip_if_not_installed("readxl")
   filePath <- testthat::test_path("test_cdm_data.xlsx")
   checkmate::assertCharacter(filePath)
   checkmate::assertFileExists(filePath)
@@ -91,6 +93,7 @@ test_that("checkTablesColumns function works csv with test data", {
 })
 
 test_that("checkTablesColumns function works csv with test data - some tables and columns in uppercase", {
+  skip_if_not_installed("readxl")
   filePath <- testthat::test_path("test_cdm_data_uppercase.xlsx")
   checkmate::assertCharacter(filePath)
   checkmate::assertFileExists(filePath)
@@ -105,6 +108,7 @@ test_that("checkTablesColumns function works csv with test data - some tables an
 })
 
 test_that("checkTablesColumns function works csv with table 'pregnancy'", {
+  skip_if_not_installed("readxl")
   filePath <- testthat::test_path("test_cdm_data_pregnancy.xlsx")
   checkmate::assertCharacter(filePath)
   checkmate::assertFileExists(filePath)
@@ -118,6 +122,7 @@ test_that("checkTablesColumns function works csv with table 'pregnancy'", {
 })
 
 test_that("checkTablesColumns function works csv with table 'pregnancy'", {
+  skip_if_not_installed("readxl")
   filePath <- testthat::test_path("test_cdm_data_pregnancy.xlsx")
   checkmate::assertCharacter(filePath)
   checkmate::assertFileExists(filePath)
@@ -127,6 +132,7 @@ test_that("checkTablesColumns function works csv with table 'pregnancy'", {
 })
 
 test_that("checkTablesColumns function works csv", {
+  skip_if_not_installed("readxl")
   filePath <- testthat::test_path("test_cdm_data_pregnancy.xlsx")
   checkmate::assertCharacter(filePath)
   checkmate::assertFileExists(filePath)
@@ -135,6 +141,7 @@ test_that("checkTablesColumns function works csv", {
 })
 
 test_that("fileColumnCheck function works", {
+  skip_if_not_installed("readr")
   filePath <- testthat::test_path("mimic_sample")
   cdmVersion <- "5.3"
   listPatientTables <- fileColumnCheck(
@@ -154,6 +161,7 @@ test_that("fileColumnCheck function works", {
 })
 
 test_that("Reading patients XLSX and JSON creation for pregnancy", {
+  skip_if_not_installed("readxl")
   filePath <- testthat::test_path("testPatientsRSV.xlsx")
   # outputPath <- file.path(tempdir(), "test1")
   # dir.create(outputPath)
@@ -164,6 +172,7 @@ test_that("Reading patients XLSX and JSON creation for pregnancy", {
 })
 
 test_that("Reading patients XLSX and JSON creation", {
+  skip_if_not_installed("readxl")
   filePath <- testthat::test_path("test_cdm_data_pregnancy.xlsx")
   # outputPath <- file.path(tempdir(), "test1")
   # dir.create(outputPath)
@@ -175,6 +184,7 @@ test_that("Reading patients XLSX and JSON creation", {
 
 test_that("Patients to CDM xlsx function", {
   skip_on_cran()
+  skip_if_not_installed("readxl")
   filePath <- testthat::test_path("testPatientsRSV.xlsx")
   TestGenerator::readPatients.xl(
     filePath = filePath,
@@ -195,6 +205,7 @@ test_that("Patients to CDM xlsx function", {
 
 test_that("Patients to CDM xlsx function pregnancy extra table", {
   skip_on_cran()
+  skip_if_not_installed("readxl")
   filePath <- testthat::test_path("test_cdm_data_pregnancy.xlsx")
   TestGenerator::readPatients.xl(filePath = filePath, testName = "pregnancy", outputPath = NULL, extraTable = TRUE)
   cdm <- TestGenerator::patientsCDM(pathJson = NULL, testName = "pregnancy")
@@ -207,6 +218,7 @@ test_that("Patients to CDM xlsx function pregnancy extra table", {
 
 test_that("Read patients empty tables xl", {
   skip_on_cran()
+  skip_if_not_installed("readxl")
   filePath <- testthat::test_path("test_cdm_data.xlsx")
   TestGenerator::readPatients.xl(filePath = filePath, outputPath = NULL)
   cdm <- TestGenerator::patientsCDM(pathJson = NULL, testName = "test")
@@ -218,6 +230,7 @@ test_that("Read patients empty tables xl", {
 
 test_that("Read patients empty xl", {
   skip_on_cran()
+  skip_if_not_installed("readxl")
   filePath <- testthat::test_path("test_cdm_data.xlsx")
   TestGenerator::readPatients.xl(filePath = filePath, outputPath = NULL)
   cdm <- TestGenerator::patientsCDM(pathJson = NULL, testName = "test")
@@ -228,6 +241,7 @@ test_that("Read patients empty xl", {
 })
 
 test_that("Reading sample MIMIC patients CSV files and JSON creation", {
+  skip_if_not_installed("readr")
   filePath <- testthat::test_path("mimic_sample")
   outputPath <- testthat::test_path("testCases")
   # outputPath <- file.path(tempdir(), "test1")
@@ -244,6 +258,7 @@ test_that("Reading sample MIMIC patients CSV files and JSON creation", {
 
 test_that("Reading MIMIC patients CSV files and JSON creation", {
   skip_on_cran()
+  skip_if_not_installed("readr")
   pathToData <- tempdir()
   pathToZipFile <- downloadTestData(
     datasetName = "mimicIV",
@@ -287,6 +302,7 @@ test_that("Reading MIMIC patients CSV files and JSON creation", {
 
 test_that("Mimic data Patients to CDM function", {
   skip_on_cran()
+  skip_if_not_installed("readr")
   pathToData <- tempdir()
   cdmVersion <- "5.3"
   pathToZipFile <- downloadTestData(
@@ -350,6 +366,7 @@ test_that("Mimic data Patients to CDM function", {
 })
 
 test_that("convert ids function", {
+  skip_if_not_installed("readr")
   pathToData <- tempdir()
   cdmVersion <- "5.3"
   pathToZipFile <- downloadTestData(

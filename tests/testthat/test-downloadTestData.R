@@ -1,4 +1,5 @@
 test_that("empty_cdm_5.4.zip download", {
+  skip_on_cran()
   pathToData <- file.path(
     tempdir(),
     "empty_cdm"

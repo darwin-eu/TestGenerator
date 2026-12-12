@@ -8,13 +8,12 @@
 #'
 #' @return A JSON file with sample patients inside the project directory.
 #'
-#' @importFrom readxl read_excel excel_sheets
 #' @importFrom jsonlite toJSON
 #' @importFrom checkmate assertDirectoryExists assertCharacter assertFileExists assert
 #' @importFrom glue glue
 #' @import cli
 #'
-#' @examples
+#' @examplesIf requireNamespace("readxl", quietly = TRUE)
 #' filePath <- system.file("extdata", "testPatientsRSV.xlsx", package = "TestGenerator")
 #' readPatients(filePath = filePath, outputPath = tempdir())
 #'
@@ -59,14 +58,13 @@ readPatients <- function(
 #'
 #' @return A directory with the test JSON files with sample patients inside the project directory.
 #'
-#' @importFrom readxl read_excel excel_sheets
 #' @importFrom jsonlite toJSON
 #' @importFrom checkmate assertDirectoryExists assertCharacter assertFileExists assert
 #' @importFrom testthat test_path
 #' @importFrom glue glue
 #' @import cli
 #'
-#' @examples
+#' @examplesIf requireNamespace("readxl", quietly = TRUE)
 #' filePath <- system.file("extdata", "testPatientsRSV.xlsx", package = "TestGenerator")
 #' readPatients.xl(filePath = filePath, outputPath = tempdir())
 #'
@@ -117,14 +115,13 @@ readPatients.xl <- function(filePath = NULL,
 #'
 #' @return A JSON file with sample patients inside the project directory.
 #'
-#' @importFrom readr read_csv
 #' @importFrom jsonlite toJSON
 #' @importFrom checkmate assertDirectoryExists assertCharacter assertFileExists assert
 #' @importFrom glue glue
 #' @importFrom tools file_path_sans_ext
 #' @import cli
 #'
-#' @examples
+#' @examplesIf requireNamespace("readr", quietly = TRUE)
 #' filePath <- system.file("extdata", "mimic_sample", package = "TestGenerator")
 #' readPatients.csv(
 #'   filePath = filePath,
@@ -182,6 +179,7 @@ readPatients.csv <- function(filePath = NULL,
 #' @return a named list containing the loaded data
 checkTablesColumns <- function(cdmVersion, filePath, extraTable = FALSE) {
   checkmate::assertFileExists(filePath)
+  requireInstall("readxl")
   patientTables <- readxl::excel_sheets(filePath)
   expectedTables <- tolower(
     omopgenerics::omopTables(
@@ -235,6 +233,7 @@ fileColumnCheck <- function(filePath, cdmVersion) {
   checkmate::assertDirectoryExists(filePath)
   checkmate::assertCharacter(cdmVersion)
   checkmate::assertTRUE(cdmVersion %in% c("5.3", "5.4"))
+  requireInstall("readr")
   csvFiles <- list.files(
     filePath,
     pattern = ".csv",

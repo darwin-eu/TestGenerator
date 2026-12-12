@@ -1,4 +1,5 @@
 test_that("Convert dates from vocabulary", {
+  skip_if_not_installed("arrow")
  file.path(
     testthat::test_path(
       "vocabData",

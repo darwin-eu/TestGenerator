@@ -83,6 +83,7 @@ patientsCDM <- function(
   }
   if (dbms != "duckdb") {
     .check_remote_env_vars(dbms)
+    requireInstall(if (dbms == "postgresql") "RPostgres" else "odbc")
     return(.patientsCDM_remote(
       pathJson = pathJson,
       testName = testName,

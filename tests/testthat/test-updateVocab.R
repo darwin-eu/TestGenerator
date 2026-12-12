@@ -2,6 +2,10 @@ test_that("updateVocab by path complete", {
   skip_on_ci()
   skip_on_cran()
   skip_if_not_installed("CodelistGenerator")
+  skip_if_not_installed("arrow")
+  skip_if_not_installed("lubridate")
+  skip_if_not_installed("zip")
+  skip_if_not_installed("CohortConstructor")
   testgenerator_dir <- Sys.getenv(
     "TESTGENERATOR_DIR"
   )
@@ -161,6 +165,10 @@ test_that("updateVocab by path", {
   skip_on_ci()
   skip_on_cran()
   skip_if_not_installed("CodelistGenerator")
+  skip_if_not_installed("arrow")
+  skip_if_not_installed("lubridate")
+  skip_if_not_installed("zip")
+  skip_if_not_installed("CohortConstructor")
   testgenerator_dir <- Sys.getenv(
     "TESTGENERATOR_DIR"
   )
@@ -319,6 +327,9 @@ test_that("updateVocab by path", {
 test_that("updateVocab replaces correct files and output zip in the right location", {
   skip_on_ci()
   skip_on_cran()
+  skip_if_not_installed("arrow")
+  skip_if_not_installed("lubridate")
+  skip_if_not_installed("zip")
   testgenerator_dir <- Sys.getenv(
     "TESTGENERATOR_DIR"
   )
@@ -377,6 +388,9 @@ test_that("updateVocab replaces correct files and output zip in the right locati
 test_that("Replace .parquet files in empty_cdm", {
   skip_on_ci()
   skip_on_cran()
+  skip_if_not_installed("arrow")
+  skip_if_not_installed("lubridate")
+  skip_if_not_installed("zip")
   testgenerator_dir <- Sys.getenv("TESTGENERATOR_DIR")
 
   ## FROM LOCAL --------------
@@ -517,6 +531,8 @@ test_that("Error when asserting vocab names", {
 test_that("Enforce cdm datatypes to arrow", {
   skip_on_ci()
   skip_on_cran() 
+  skip_if_not_installed("arrow")
+  skip_if_not_installed("zip")
 
   ## FROM ATHENA ----------
   newVocabZip <- testthat::test_path(

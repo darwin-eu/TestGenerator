@@ -1,8 +1,6 @@
 test_that("Patients to CDM version 5.4", {
   skip_on_cran()
   cdmVersion <- "5.4"
-  filePath <- testthat::test_path("test_cdm_data_pregnancy.xlsx")
-  TestGenerator::readPatients(filePath = filePath, testName = "pregnancy", outputPath = NULL, extraTable = TRUE)
   cdm <- TestGenerator::patientsCDM(pathJson = NULL, testName = "pregnancy", cdmVersion = cdmVersion)
   expect_equal(class(cdm), "cdm_reference")
   expect_equal(CDMConnector::snapshot(cdm) %>% dplyr::pull("cdm_version"), cdmVersion)
@@ -39,6 +37,7 @@ test_that("Databricks requires host, token, HTTP path, and user", {
 })
 
 test_that("Databricks falls back only for SQLGetPrivateProfileString errors", {
+  skip_if_not_installed("odbc")
   withr::local_envvar(c(
     DATABRICKS_HOST = "https://example.databricks.com",
     DATABRICKS_TOKEN = "token",
@@ -72,6 +71,7 @@ test_that("Databricks falls back only for SQLGetPrivateProfileString errors", {
 })
 
 test_that("Databricks does not fall back for other ODBC errors", {
+  skip_if_not_installed("odbc")
   withr::local_envvar(c(
     DATABRICKS_HOST = "https://example.databricks.com",
     DATABRICKS_TOKEN = "token",
@@ -102,16 +102,8 @@ test_that("Databricks does not fall back for other ODBC errors", {
 
 test_that("trimming keeps concepts given in keepConcepts", {
   skip_on_cran()
-  outputPath <- withr::local_tempdir()
-  TestGenerator::readPatients(
-    filePath = testthat::test_path("test_cdm_data_pregnancy.xlsx"),
-    testName = "pregnancy",
-    outputPath = outputPath,
-    extraTable = TRUE
-  )
   newCdm <- function() {
     TestGenerator::patientsCDM(
-      pathJson = outputPath,
       testName = "pregnancy",
       vocabulary = "v20260227"
     )
