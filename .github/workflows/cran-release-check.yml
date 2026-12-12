@@ -30,15 +30,15 @@ jobs:
               },
               {
                 workflow_id: 'postgresql-test.yml',
-                label: 'R Package Tests (PostgreSQL)'
+                label: 'PostgreSQL Test'
               },
               {
                 workflow_id: 'databricks-test.yml',
-                label: 'R Package Tests (Spark Databricks)'
+                label: 'Spark Test'
               },
               {
                 workflow_id: 'sqlserver-test.yml',
-                label: 'R Package Tests (SQL Server)'
+                label: 'SQL Server Test'
               }
             ];
 

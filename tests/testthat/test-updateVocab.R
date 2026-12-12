@@ -106,6 +106,7 @@ test_that("updateVocab by path complete", {
     testName = testName,
     vocabulary = "v20260227_complete",
   )
+  withr::defer(CDMConnector::cdmDisconnect(cdm))
   CodelistGenerator::vocabularyVersion(cdm) |> 
     expect_equal("v5.0 27-FEB-26")
   cdm$vocabulary |> 
@@ -133,6 +134,7 @@ test_that("updateVocab by path complete", {
     expect_length(4)
 
   # If changing the vocabulary, no counts in stages cohorts
+  CDMConnector::cdmDisconnect(cdm)
   cdm <- TestGenerator::patientsCDM(
     testName = testName,
     vocabulary = "v20260227"
@@ -269,6 +271,7 @@ test_that("updateVocab by path", {
     testName = testName,
     vocabulary = "v20260227_cancermodifier_omopgenomic",
   )
+  withr::defer(CDMConnector::cdmDisconnect(cdm))
   CodelistGenerator::vocabularyVersion(cdm) |> 
     expect_equal("v5.0 27-FEB-26")
   cdm$vocabulary |> 
@@ -296,6 +299,7 @@ test_that("updateVocab by path", {
     expect_length(4)
 
   # If changing the vocabulary, no counts in stages cohorts
+  CDMConnector::cdmDisconnect(cdm)
   cdm <- TestGenerator::patientsCDM(
     testName = testName,
     vocabulary = "v20260227"

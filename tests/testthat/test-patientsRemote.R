@@ -2,9 +2,9 @@ test_that("Patients to CDM version 5.4", {
   skip_on_cran()
   cdmVersion <- "5.4"
   cdm <- TestGenerator::patientsCDM(pathJson = NULL, testName = "pregnancy", cdmVersion = cdmVersion)
+  withr::defer(CDMConnector::cdmDisconnect(cdm))
   expect_equal(class(cdm), "cdm_reference")
   expect_equal(CDMConnector::snapshot(cdm) %>% dplyr::pull("cdm_version"), cdmVersion)
-  duckdb::duckdb_shutdown(duckdb::duckdb())
 })
 
 test_that("remote database environment variables are checked by platform", {
@@ -113,12 +113,14 @@ test_that("trimming keeps concepts given in keepConcepts", {
   metformin <- 1503297L
 
   cdm <- newCdm()
+  withr::defer(CDMConnector::cdmDisconnect(cdm))
   descendants <- cdm$concept_ancestor |>
     dplyr::filter(.data$ancestor_concept_id == !!metformin) |>
     dplyr::pull("descendant_concept_id")
   expect_true(length(descendants) > 1)
   expect_false(metformin %in% conceptIds(TestGenerator:::.trimVocabulary(cdm)))
 
+  CDMConnector::cdmDisconnect(cdm)
   cdm <- newCdm()
   tablesBefore <- DBI::dbListTables(CDMConnector::cdmCon(cdm))
   trimmed <- TestGenerator:::.trimVocabulary(
@@ -129,6 +131,7 @@ test_that("trimming keeps concepts given in keepConcepts", {
   expect_setequal(names(trimmed), names(cdm))
   expect_setequal(DBI::dbListTables(CDMConnector::cdmCon(trimmed)), tablesBefore)
 
+  CDMConnector::cdmDisconnect(cdm)
   cdm <- newCdm()
   trimmed <- TestGenerator:::.trimVocabulary(
     cdm,
@@ -138,6 +141,7 @@ test_that("trimming keeps concepts given in keepConcepts", {
   expect_true(metformin %in% conceptIds(trimmed))
   expect_false(all(descendants %in% conceptIds(trimmed)))
 
+  CDMConnector::cdmDisconnect(cdm)
   cdm <- newCdm()
   expression <- omopgenerics::newConceptSetExpression(list(
     metformin = dplyr::tibble(
@@ -149,5 +153,4 @@ test_that("trimming keeps concepts given in keepConcepts", {
   ))
   trimmed <- TestGenerator:::.trimVocabulary(cdm, keepConcepts = expression)
   expect_true(all(descendants %in% conceptIds(trimmed)))
-  duckdb::duckdb_shutdown(duckdb::duckdb())
 })

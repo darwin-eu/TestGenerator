@@ -46,7 +46,7 @@ test_that("Patients to CDM POSTGRESQL and check cdm reference has attributes", {
 
 })
 
-test_that("Patients to CDM POSTGRESQL trimming FALSE complete vocab to db", {
+test_that("PostgreSQL uploads the entire fixture vocabulary with trimming disabled", {
   skip_on_cran()
   skip_if(Sys.getenv("POSTGRESQL_SERVER") == "")
   skip_if(Sys.getenv("POSTGRESQL_DBNAME") == "")
@@ -62,17 +62,19 @@ test_that("Patients to CDM POSTGRESQL trimming FALSE complete vocab to db", {
     }
   }, add = TRUE) 
   cdmVersion <- "5.4"
-  # Test no error in connection
+  vocabulary <- localPregnancyVocabulary()
   expect_no_error(
     cdm <- TestGenerator::patientsCDM(
       pathJson = NULL,
       testName = "pregnancy",
       cdmVersion = cdmVersion,
-      vocabulary = "v20260227_complete",
+      vocabulary = vocabulary,
       trimming = FALSE,
       dbms = "postgresql"
     )
   )
+
+  expect_setequal(dplyr::pull(cdm$concept, "concept_id"), c(44500984L, 1503297L))
 
   attr(cdm, "cdm_schema") |>
     stringr::str_detect(

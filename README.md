@@ -13,7 +13,7 @@ status](https://www.r-pkg.org/badges/version/TestGenerator)](https://CRAN.R-proj
 Test](https://github.com/darwin-eu/TestGenerator/actions/workflows/postgresql-test.yml/badge.svg)](https://github.com/darwin-eu/TestGenerator/actions/workflows/postgresql-test.yml)
 [![SQL Server
 Test](https://github.com/darwin-eu/TestGenerator/actions/workflows/sqlserver-test.yml/badge.svg)](https://github.com/darwin-eu/TestGenerator/actions/workflows/sqlserver-test.yml)
-[![Databricks
+[![Spark
 Test](https://github.com/darwin-eu/TestGenerator/actions/workflows/databricks-test.yml/badge.svg)](https://github.com/darwin-eu/TestGenerator/actions/workflows/databricks-test.yml)
 <!-- badges: end -->
 

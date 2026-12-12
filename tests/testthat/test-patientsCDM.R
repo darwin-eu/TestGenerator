@@ -28,6 +28,7 @@ test_that("download complete vocab successful", {
     testName = testName,
     vocabulary = "v20260227_complete",
   )
+  withr::defer(CDMConnector::cdmDisconnect(cdm))
   CodelistGenerator::vocabularyVersion(cdm) |> 
     expect_equal("v5.0 27-FEB-26")
   cdm$vocabulary |> 
@@ -55,6 +56,7 @@ test_that("download complete vocab successful", {
     expect_length(4)
 
   # If changing the vocabulary, no counts in stages cohorts
+  CDMConnector::cdmDisconnect(cdm)
   cdm <- TestGenerator::patientsCDM(
     testName = testName,
     vocabulary = "v20260227_complete"
@@ -194,13 +196,13 @@ test_that("Patients to CDM xlsx function", {
     pathJson = NULL,
     testName = "pregnancy"
   )
+  withr::defer(CDMConnector::cdmDisconnect(cdm))
   expect_equal(
     class(cdm),
     "cdm_reference"
   )
   number_persons <- cdm[["person"]] %>% dplyr::pull(person_id)
   expect_equal(length(number_persons), 18)
-  duckdb::duckdb_shutdown(duckdb::duckdb())
 })
 
 test_that("Patients to CDM xlsx function pregnancy extra table", {
@@ -209,11 +211,11 @@ test_that("Patients to CDM xlsx function pregnancy extra table", {
   filePath <- testthat::test_path("test_cdm_data_pregnancy.xlsx")
   TestGenerator::readPatients.xl(filePath = filePath, testName = "pregnancy", outputPath = NULL, extraTable = TRUE)
   cdm <- TestGenerator::patientsCDM(pathJson = NULL, testName = "pregnancy")
+  withr::defer(CDMConnector::cdmDisconnect(cdm))
   expect_equal(class(cdm), "cdm_reference")
   expect_equal(cdm$pregnancy %>% colnames(), c("pregnancy_occurrence_id", "person_id", "pregnancy_concept_id", "pregnancy_start_date"))
   number_persons <- cdm[["person"]] %>% dplyr::pull(person_id)
   expect_equal(length(number_persons), 18)
-  duckdb::duckdb_shutdown(duckdb::duckdb())
 })
 
 test_that("Read patients empty tables xl", {
@@ -222,10 +224,10 @@ test_that("Read patients empty tables xl", {
   filePath <- testthat::test_path("test_cdm_data.xlsx")
   TestGenerator::readPatients.xl(filePath = filePath, outputPath = NULL)
   cdm <- TestGenerator::patientsCDM(pathJson = NULL, testName = "test")
+  withr::defer(CDMConnector::cdmDisconnect(cdm))
   expect_equal(class(cdm), "cdm_reference")
   number_persons <- cdm[["person"]] %>% dplyr::pull(person_id)
   expect_equal(length(number_persons), 18)
-  duckdb::duckdb_shutdown(duckdb::duckdb())
 })
 
 test_that("Read patients empty xl", {
@@ -234,10 +236,10 @@ test_that("Read patients empty xl", {
   filePath <- testthat::test_path("test_cdm_data.xlsx")
   TestGenerator::readPatients.xl(filePath = filePath, outputPath = NULL)
   cdm <- TestGenerator::patientsCDM(pathJson = NULL, testName = "test")
+  withr::defer(CDMConnector::cdmDisconnect(cdm))
   expect_equal(class(cdm), "cdm_reference")
   number_persons <- cdm[["person"]] %>% dplyr::pull(person_id)
   expect_equal(length(number_persons), 18)
-  duckdb::duckdb_shutdown(duckdb::duckdb())
 })
 
 test_that("Reading sample MIMIC patients CSV files and JSON creation", {
@@ -259,7 +261,7 @@ test_that("Reading sample MIMIC patients CSV files and JSON creation", {
 test_that("Reading MIMIC patients CSV files and JSON creation", {
   skip_on_cran()
   skip_if_not_installed("readr")
-  pathToData <- tempdir()
+  pathToData <- withr::local_tempdir()
   pathToZipFile <- downloadTestData(
     datasetName = "mimicIV",
     pathToData = pathToData,
@@ -275,11 +277,7 @@ test_that("Reading MIMIC patients CSV files and JSON creation", {
       "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
       "1_omop_data_csv"
     )
-    outputPath <- file.path(
-      tempdir(),
-      "test1"
-    )
-    dir.create(outputPath)
+    outputPath <- withr::local_tempdir()
     testName <- "test"
     cdmVersion <- "5.3"
     readPatients.csv(
@@ -296,14 +294,13 @@ test_that("Reading MIMIC patients CSV files and JSON creation", {
         )
       )
     )
-    unlink(outputPath, recursive = TRUE)
   }
 })
 
 test_that("Mimic data Patients to CDM function", {
   skip_on_cran()
   skip_if_not_installed("readr")
-  pathToData <- tempdir()
+  pathToData <- withr::local_tempdir()
   cdmVersion <- "5.3"
   pathToZipFile <- downloadTestData(
     datasetName = "mimicIV",
@@ -320,11 +317,7 @@ test_that("Mimic data Patients to CDM function", {
       "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
       "1_omop_data_csv"
     )
-    outputPath <- file.path(
-      tempdir(),
-      "test1"
-    )
-    dir.create(outputPath)
+    outputPath <- withr::local_tempdir()
     testName <- "test"
     readPatients.csv(
       filePath = filePath,
@@ -340,6 +333,7 @@ test_that("Mimic data Patients to CDM function", {
       cdmName = cdmName,
       cdmVersion = "5.3"
     )
+    withr::defer(CDMConnector::cdmDisconnect(cdm))
     expect_equal(
       class(cdm),
       "cdm_reference"
@@ -355,19 +349,12 @@ test_that("Mimic data Patients to CDM function", {
       CDMConnector::cdmName(cdm),
       cdmName
     )
-    unlink(
-      outputPath,
-      recursive = TRUE
-    )
-    duckdb::duckdb_shutdown(
-      duckdb::duckdb()
-    )
   }
 })
 
 test_that("convert ids function", {
   skip_if_not_installed("readr")
-  pathToData <- tempdir()
+  pathToData <- withr::local_tempdir()
   cdmVersion <- "5.3"
   pathToZipFile <- downloadTestData(
     datasetName = "mimicIV",
@@ -397,14 +384,5 @@ test_that("convert ids function", {
       measurement_ids,
       seq(1, length(measurement_ids))
     )
-    unlink(
-      pathToData,
-      recursive = TRUE
-    )
-    unlink(
-      filePath,
-      recursive = TRUE
-    )
-    duckdb::duckdb_shutdown(duckdb::duckdb())
   }
 })

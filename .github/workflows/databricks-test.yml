@@ -1,4 +1,4 @@
-name: Databricks Test
+name: Spark Test
 
 on:
   push:
@@ -11,13 +11,9 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      GITHUB_PAT: ${{ secrets.GH_PAT }}
-      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
-      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
-      DATABRICKS_HTTPPATH: ${{ secrets.DATABRICKS_HTTPPATH }}
-      DATABRICKS_USER: token
-      DATABRICKS_WORKSPACE: ${{ secrets.DATABRICKS_WORKSPACE != '' && secrets.DATABRICKS_WORKSPACE || 'hive_metastore' }}
-      DATABRICKS_ODBC_DRIVER_URL: ${{ secrets.DATABRICKS_ODBC_DRIVER_URL != '' && secrets.DATABRICKS_ODBC_DRIVER_URL || 'https://databricks-bi-artifacts.s3.us-east-2.amazonaws.com/simbaspark-drivers/odbc/2.6.29/SimbaSparkODBC-2.6.29.1049-Debian-64bit.zip' }}
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      TESTGENERATOR_SPARK_DSN: TestGenerator Spark
+      NOT_CRAN: "true"
 
     steps:
       - uses: actions/checkout@v4
@@ -28,14 +24,25 @@ jobs:
           r-version: '4.4.1'
           use-public-rspm: true
 
-      - name: Configure TestGenerator data directory
-        env:
-          TESTGENERATOR_DIR: ${{ runner.temp }}/TESTGENERATOR_DIR
+      - name: Start local Spark SQL
         run: |
-          data_dir <- Sys.getenv("TESTGENERATOR_DIR")
-          dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
-          cat("TESTGENERATOR_DIR=", data_dir, "\n", file = Sys.getenv("GITHUB_ENV"), append = TRUE, sep = "")
-        shell: Rscript {0}
+          mkdir -p "$RUNNER_TEMP/delta"
+          for jar in delta-spark_2.12 delta-storage; do
+            curl -fsSL --retry 3 "https://repo.maven.apache.org/maven2/io/delta/$jar/3.3.2/$jar-3.3.2.jar" -o "$RUNNER_TEMP/delta/$jar.jar"
+          done
+          # CDMConnector inserts dates as strings and creates cohort tables with USING DELTA.
+          docker run -d --name spark --workdir /tmp -p 127.0.0.1:10001:10001 \
+            -v "$RUNNER_TEMP/delta:/opt/delta:ro" \
+            apache/spark:3.5.6 /opt/spark/bin/spark-submit \
+            --class org.apache.spark.sql.hive.thriftserver.HiveThriftServer2 \
+            --driver-class-path '/opt/delta/*' \
+            --conf spark.sql.extensions=io.delta.sql.DeltaSparkSessionExtension \
+            --conf spark.sql.catalog.spark_catalog=org.apache.spark.sql.delta.catalog.DeltaCatalog \
+            --conf spark.sql.storeAssignmentPolicy=LEGACY \
+            --master 'local[2]' --conf spark.ui.enabled=false \
+            --conf spark.sql.shuffle.partitions=2 --conf spark.sql.warehouse.dir=/tmp/warehouse \
+            spark-internal --hiveconf hive.server2.transport.mode=http \
+            --hiveconf hive.server2.thrift.http.port=10001
 
       - name: Install System Dependencies
         run: |
@@ -58,32 +65,31 @@ jobs:
             unixodbc-dev \
             unzip
 
-      - name: Install Databricks ODBC Driver
-        if: ${{ env.DATABRICKS_HOST != '' && env.DATABRICKS_TOKEN != '' && env.DATABRICKS_HTTPPATH != '' }}
+      - name: Connect to the local Spark Thrift Server
         run: |
-          set -euxo pipefail
-
-          curl -fsSL "$DATABRICKS_ODBC_DRIVER_URL" -o /tmp/databricks-odbc.zip
-          unzip /tmp/databricks-odbc.zip -d /tmp/databricks-odbc
-          sudo dpkg -i /tmp/databricks-odbc/*.deb
-
-          driver_dirs=()
-          for driver_dir in /opt/databricks /opt/simba; do
-            if [ -d "$driver_dir" ]; then
-              driver_dirs+=("$driver_dir")
-            fi
+          curl -fsSL --retry 3 'https://databricks-bi-artifacts.s3.us-east-2.amazonaws.com/simbaspark-drivers/odbc/2.6.29/SimbaSparkODBC-2.6.29.1049-Debian-64bit.zip' -o "$RUNNER_TEMP/spark-odbc.zip"
+          unzip -q "$RUNNER_TEMP/spark-odbc.zip" -d "$RUNNER_TEMP/spark-odbc"
+          sudo dpkg -i "$RUNNER_TEMP"/spark-odbc/*.deb
+          cat > "$HOME/.odbc.ini" <<EOF
+          [$TESTGENERATOR_SPARK_DSN]
+          Driver=/opt/simba/spark/lib/64/libsparkodbc_sb64.so
+          Host=127.0.0.1
+          Port=10001
+          SSL=0
+          ThriftTransport=2
+          SparkServerType=3
+          AuthMech=3
+          HTTPPath=cliservice
+          UID=spark
+          PWD=local-test
+          UseNativeQuery=1
+          EOF
+          for attempt in {1..30}; do
+            if echo 'SELECT 1;' | isql -b "$TESTGENERATOR_SPARK_DSN"; then exit 0; fi
+            sleep 2
           done
-
-          driver_path="$(find "${driver_dirs[@]}" -type f \( -name 'libdatabricksodbc*.so' -o -name 'libsparkodbc*.so' \) | head -n 1)"
-          test -n "$driver_path"
-
-          printf '%s\n' \
-            '[Databricks ODBC Driver]' \
-            'Description=Databricks ODBC Driver' \
-            "Driver=$driver_path" \
-            'UsageCount=1' | sudo tee -a /etc/odbcinst.ini
-
-          odbcinst -q -d
+          docker logs --tail 50 spark
+          exit 1
 
       - name: Install R dependencies
         uses: r-lib/actions/setup-r-dependencies@v2
@@ -93,6 +99,9 @@ jobs:
       - name: Install package
         run: R CMD INSTALL .
 
-      - name: Run Tests
+      - name: Run Spark integration test
+        shell: Rscript {0}
         run: |
-          Rscript -e 'test_results <- suppressWarnings(testthat::test_file("tests/testthat/test-databricks.R")); results <- as.data.frame(test_results); problem_columns <- intersect(c("failed", "failure", "error", "errors"), names(results)); if (length(problem_columns) > 0 && any(results[problem_columns] > 0)) stop("Test failures or errors detected!", call. = FALSE)'
+          results <- testthat::test_file("tests/testthat/test-spark.R", package = "TestGenerator", stop_on_failure = TRUE)
+          checks <- as.data.frame(results)
+          stopifnot(nrow(checks) > 0L, all(!checks$skipped), all(checks$passed > 0L))
