@@ -50,6 +50,7 @@ jobs:
                   repo,
                   workflow_id: workflow.workflow_id,
                   branch: 'develop',
+                  event: 'push',
                   head_sha: context.sha,
                   status: 'completed',
                   per_page: 100
