@@ -122,7 +122,10 @@ jobs:
         run: Rscript -e "urlchecker::url_check()"
 
       - name: Devtools Check (Remote and Manual)
-        run: Rscript -e "devtools::check(remote = TRUE, manual = TRUE)"
+        shell: Rscript {0}
+        run: |
+          Sys.setenv(TESTGENERATOR_DIR = tempdir())
+          devtools::check(remote = TRUE, manual = TRUE)
 
       - name: Reverse Dependency Check
         shell: Rscript {0}
@@ -130,7 +133,7 @@ jobs:
           crancache::download_packages(
             "PatientGenerator", destdir = tempdir(), repos = c(CRAN = "https://cloud.r-project.org")
           )
-          revdepcheck::revdep_check(num_workers = 4)
+          revdepcheck::revdep_check(num_workers = 1)
 
       - name: Upload reverse dependency check logs
         if: always()
