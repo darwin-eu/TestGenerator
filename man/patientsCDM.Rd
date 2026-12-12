@@ -30,7 +30,7 @@ push the first sample population in the testCases directory.}
 from ATHENA. Other standard vocabularies can be selected such the default 
 vocabulary from ATHENA "v20260227" or "cancermodifier_omopgenomic". Also it 
 accepts a path to a folder to a custom vocabulary downloaded from ATHENA 
-and a local empty cdm with this vocabulary will be added to the EUNOMAIA_DIR 
+and a local empty cdm with this vocabulary will be added to the TESTGENERATOR_DIR
 folder.}
 
 \item{trimming}{If TRUE, the vocabulary will be trimmed if a DBMS different to 

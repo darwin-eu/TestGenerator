@@ -23,7 +23,7 @@ The function performs the following steps:
   \item Downloads or searches locally an empty cdm to a temp folder
   \item Asserts and loads vocabulary tables from the provided \code{vocabPath} in csv format
   \item Replaces vocabulary .parquet files in the unzipped empty cdm
-  \item Zips empty cdm with empty vocabuylary to the TESTGENERATOR_DIR location
+  \item Zips empty cdm with empty vocabulary to the TESTGENERATOR_DIR location
 
 }
 }

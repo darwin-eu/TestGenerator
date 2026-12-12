@@ -13,7 +13,7 @@ readPatients.csv(
 )
 }
 \arguments{
-\item{filePath}{Path to the test patient data in CSV format. Multiple CSV files representing tables tables from the OMOP-CDM must be provided, e.g. person.csv, drug_exposure.csv, condition_ocurrence.csv, etc.}
+\item{filePath}{Path to the test patient data in CSV format. Multiple CSV files representing tables from the OMOP-CDM must be provided, e.g. person.csv, drug_exposure.csv, condition_occurrence.csv, etc.}
 
 \item{testName}{Name for the test population file in character.}
 

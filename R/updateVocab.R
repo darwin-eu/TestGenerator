@@ -9,7 +9,7 @@
 #'   \item Downloads or searches locally an empty cdm to a temp folder
 #'   \item Asserts and loads vocabulary tables from the provided \code{vocabPath} in csv format
 #'   \item Replaces vocabulary .parquet files in the unzipped empty cdm
-#'   \item Zips empty cdm with empty vocabuylary to the TESTGENERATOR_DIR location
+#'   \item Zips empty cdm with empty vocabulary to the TESTGENERATOR_DIR location
 #' 
 #' }
 #'
@@ -247,8 +247,7 @@ extractVocabVersion <- function(
     ) |> 
     stringr::str_extract("\\d{2}-[A-Z]{3}-\\d{2}") |>
     lubridate::dmy() |>
-    format("%Y%m%d") |> 
-    stringr::str_c("v", string = _)
+    format("v%Y%m%d")
 }
 
 replaceVocab <- function(

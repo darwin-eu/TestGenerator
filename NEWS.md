@@ -66,7 +66,7 @@
 
 * `graphCohort()` provides a visualisation of cohort timelines.
 
-* JSONS are saved in the testthat/testCases folder as default for better test self-containment.
+* JSON files are saved in the testthat/testCases folder as default for better test self-containment.
 
 * Tested with MIMIC database.
 

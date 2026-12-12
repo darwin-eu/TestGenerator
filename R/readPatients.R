@@ -1,6 +1,6 @@
 #' Converts a sample of patients into Unit Testing Definition JSON file.
 #'
-#' @param filePath Path to the test patient data in Excel format. The Excel has sheets that represent tables from the OMOP-CDM, e.g. person, drug_exposure, condition_ocurrence, etc.
+#' @param filePath Path to the test patient data in Excel format. The Excel has sheets that represent tables from the OMOP-CDM, e.g. person, drug_exposure, condition_occurrence, etc.
 #' @param testName A name of the test population in character.
 #' @param outputPath Path of the output file, if NULL, a folder will be created in the project folder inst/testCases.
 #' @param cdmVersion cdm version, default "5.4".
@@ -50,7 +50,7 @@ readPatients <- function(
 
 #' Converts a sample of patients in XLSX format into Unit Testing Definition JSON file.
 #'
-#' @param filePath Path to the test patient data in Excel format. The Excel has sheets that represent tables from the OMOP-CDM, e.g. person, drug_exposure, condition_ocurrence, etc.
+#' @param filePath Path to the test patient data in Excel format. The Excel has sheets that represent tables from the OMOP-CDM, e.g. person, drug_exposure, condition_occurrence, etc.
 #' @param testName A name of the test population in character.
 #' @param outputPath Path to write the test JSON files. If NULL, the files will be written at the project's testthat folder, i.e. tests/testthat/testCases.
 #' @param cdmVersion cdm version, default "5.4".
@@ -107,7 +107,7 @@ readPatients.xl <- function(filePath = NULL,
 
 #' Converts a sample of patients in CSV format into a Unit Testing Definition JSON file.
 #'
-#' @param filePath Path to the test patient data in CSV format. Multiple CSV files representing tables tables from the OMOP-CDM must be provided, e.g. person.csv, drug_exposure.csv, condition_ocurrence.csv, etc.
+#' @param filePath Path to the test patient data in CSV format. Multiple CSV files representing tables from the OMOP-CDM must be provided, e.g. person.csv, drug_exposure.csv, condition_occurrence.csv, etc.
 #' @param testName Name for the test population file in character.
 #' @param outputPath Path of the output file, if NULL, a folder will be created in the project folder inst/testCases.
 #' @param cdmVersion cdm version, default "5.4".

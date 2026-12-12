@@ -13,7 +13,7 @@ readPatients(
 )
 }
 \arguments{
-\item{filePath}{Path to the test patient data in Excel format. The Excel has sheets that represent tables from the OMOP-CDM, e.g. person, drug_exposure, condition_ocurrence, etc.}
+\item{filePath}{Path to the test patient data in Excel format. The Excel has sheets that represent tables from the OMOP-CDM, e.g. person, drug_exposure, condition_occurrence, etc.}
 
 \item{testName}{A name of the test population in character.}
 
