@@ -1,7 +1,7 @@
 Package: TestGenerator
 Type: Package
 Title: Integration Unit Tests for Pharmacoepidemiological Studies
-Version: 0.8.0
+Version: 0.9.0
 Authors@R: c(
     person("Cesar", "Barboza", , "c.barboza@darwin-eu.org", role = c("aut", "cre"), comment = c(ORCID = "0009-0002-4453-3071")),
     person("Ioanna", "Nika", , "i.nika@darwin-eu.org", role = "aut"),
@@ -9,7 +9,7 @@ Authors@R: c(
     person("Adam", "Black", , "black@ohdsi.org", role = "aut", comment = c(ORCID = "0000-0001-5576-8701"))
   )
 Maintainer: Cesar Barboza <c.barboza@darwin-eu.org>
-Description: An R interface to load testing data in the 'OMOP' Common Data Model ('CDM'). An input file, csv or xlsx, can be converted to a 'CDMConnector' object. This object can be used to execute and test studies that use the 'CDM' <https://www.ohdsi.org/data-standardization/>.
+Description: An R interface to load testing data in the 'OMOP' Common Data Model ('CDM'). An input file, csv or xlsx, can be converted to a 'CDMConnector' object. This object can be used to execute and test studies that use the 'CDM' <https://ohdsi.github.io/CommonDataModel/>.
 License: Apache License (>= 2)
 Encoding: UTF-8
 LazyData: true
@@ -18,8 +18,6 @@ Depends:
     R (>= 4.1.0)
 Imports: 
     jsonlite,
-    readxl,
-    readr,
     CDMConnector (>= 2.5.1),
     DBI,
     dplyr,
@@ -27,22 +25,30 @@ Imports:
     glue,
     duckdb,
     cli,
+    purrr,
     rlang,
+    tidyr,
     withr,
-    tibble,
     testthat,
-    openxlsx,
     omopgenerics,
-    RPostgres,
     fs,
-    stringr,
-    usethis
+    stringr
 Suggests: 
+    arrow,
+    lubridate,
+    openxlsx,
+    readr,
+    readxl,
+    RPostgres,
+    usethis,
+    zip,
+    CodelistGenerator,
     knitr,
     rmarkdown,
     curl,
     httr,
     odbc,
+    pool,
     CohortConstructor
 VignetteBuilder: knitr
 Config/testthat/edition: 3

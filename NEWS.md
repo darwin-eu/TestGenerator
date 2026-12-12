@@ -1,3 +1,13 @@
+# TestGenerator 0.9.0
+
+* `patientsCDM()` gains `keepConcepts` and `includeDescendants` to keep extra concepts (e.g. the concept sets of the cohorts under test) when the vocabulary is trimmed for remote databases. Concepts are resolved with `omopgenerics::validateConceptSetArgument()` against the full vocabulary, and their descendants, ancestors and "Maps to" targets are kept. The micro-population JSON is not modified.
+
+* Release checks now run the pregnancy cohort on local Spark SQL.
+
+* Tests release each temporary DuckDB file after use.
+
+* PostgreSQL tests verify that disabling vocabulary trimming preserves unrelated concepts.
+
 # TestGenerator 0.8.0
 
 * Fixed missing `cdm_schema` attribute in `cdm_reference` when using remote databases (e.g., SQL Server).
@@ -56,7 +66,7 @@
 
 * `graphCohort()` provides a visualisation of cohort timelines.
 
-* JSONS are saved in the testthat/testCases folder as default for better test self-containment.
+* JSON files are saved in the testthat/testCases folder as default for better test self-containment.
 
 * Tested with MIMIC database.
 

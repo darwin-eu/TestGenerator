@@ -1,13 +1,14 @@
 test_that("workflow files created correctly in .github/workflows", {
+  skip_if_not_installed("usethis")
 
   test_project <- file.path(
     tempdir(),
     "testgenerator-github-action-test"
   )
-  unlink(
-    test_project,
-    recursive = TRUE
-  )
+  # unlink(
+  #   test_project,
+  #   recursive = TRUE
+  # )
   withr::defer(
     unlink(
       test_project,

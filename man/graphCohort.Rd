@@ -12,8 +12,8 @@ graphCohort(subject_id, cohorts = list())
 \item{cohorts}{Deprecated.}
 }
 \value{
-Invisibly returns \code{NULL}.
+Invisibly returns `NULL`.
 }
 \description{
-\code{graphCohort()} is deprecated and will be removed in a future release.
+`graphCohort()` is deprecated and will be removed in a future release.
 }

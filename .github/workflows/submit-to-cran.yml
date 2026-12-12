@@ -40,16 +40,6 @@ jobs:
             any::usethis
           needs: build
 
-      - name: Initialize/Update CRAN Comments
-        run: |
-          Rscript -e "usethis::use_cran_comments()"
-          echo -e "\n## Automated GitHub Actions ($(date +'%Y-%m-%d'))" >> cran-comments.md
-          echo "- devtools::spell_check() passed in cran-release-check.yml" >> cran-comments.md
-          echo "- urlchecker::url_check() passed in cran-release-check.yml" >> cran-comments.md
-          echo "- devtools::check(remote = TRUE, manual = TRUE) passed in cran-release-check.yml" >> cran-comments.md
-          echo "- revdepcheck::revdep_check() completed in cran-release-check.yml" >> cran-comments.md
-          echo "- Package size verified < 5MB in cran-release-check.yml" >> cran-comments.md
-
       - name: Submit to CRAN
         run: |
           Rscript -e 'pkg <- devtools::as.package("."); built_path <- pkgbuild::build(pkg$path, tempdir(), manual = TRUE); devtools:::upload_cran(pkg, built_path); usethis::with_project(pkg$path, devtools:::flag_release(pkg))'
