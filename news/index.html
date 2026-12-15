@@ -40,7 +40,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.9.0" id="testgenerator-090">TestGenerator 0.9.0<a class="anchor" aria-label="anchor" href="#testgenerator-090"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.9.0" id="testgenerator-090">TestGenerator 0.9.0<a class="anchor" aria-label="anchor" href="#testgenerator-090"></a></h2><p class="text-muted">CRAN release: 2026-12-12</p>
 <ul><li><p><code><a href="../reference/patientsCDM.html">patientsCDM()</a></code> gains <code>keepConcepts</code> and <code>includeDescendants</code> to keep extra concepts (e.g. the concept sets of the cohorts under test) when the vocabulary is trimmed for remote databases. Concepts are resolved with <code><a href="https://darwin-eu.github.io/omopgenerics/reference/validateConceptSetArgument.html" class="external-link">omopgenerics::validateConceptSetArgument()</a></code> against the full vocabulary, and their descendants, ancestors and “Maps to” targets are kept. The micro-population JSON is not modified.</p></li>
 <li><p>Release checks now run the pregnancy cohort on local Spark SQL.</p></li>
 <li><p>Tests release each temporary DuckDB file after use.</p></li>

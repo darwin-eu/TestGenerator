@@ -6,7 +6,7 @@ articles:
   githubActions: githubActions.html
   remoteDatabases: remoteDatabases.html
   setup-docker-container: setup-docker-container.html
-last_built: 2026-12-12T23:56Z
+last_built: 2026-12-15T22:36Z
 urls:
   reference: https://darwin-eu.github.io/TestGenerator/reference
   article: https://darwin-eu.github.io/TestGenerator/articles

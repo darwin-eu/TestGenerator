@@ -2,6 +2,8 @@
 
 ## TestGenerator 0.9.0
 
+CRAN release: 2026-12-12
+
 - [`patientsCDM()`](https://darwin-eu.github.io/TestGenerator/reference/patientsCDM.md)
   gains `keepConcepts` and `includeDescendants` to keep extra concepts
   (e.g. the concept sets of the cohorts under test) when the vocabulary
