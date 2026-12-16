@@ -122,7 +122,7 @@ test_that("a named custom table survives Excel export and CDM injection", {
   file <- file.path(path, "patients.xlsx")
   openxlsx::write.xlsx(list(
     person = data.frame(person_id = 1L),
-    test_group = data.frame(person_id = 1L, label = "case")
+    test_group = data.frame(person_id = 1L, label = "case", unused = NA)
   ), file)
 
   expect_error(readPatients(file, outputPath = path), "test_group")
@@ -136,5 +136,7 @@ test_that("a named custom table survives Excel export and CDM injection", {
     cdmName = "groups", extraTable = "test_group"
   )
   withr::defer(CDMConnector::cdmDisconnect(cdm))
-  expect_equal(dplyr::collect(cdm$test_group)$label, "case")
+  groups <- dplyr::collect(cdm$test_group)
+  expect_named(groups, c("person_id", "label"))
+  expect_equal(groups$label, "case")
 })

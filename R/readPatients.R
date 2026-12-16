@@ -233,8 +233,17 @@ checkPatientHeaders <- function(tables, cdmVersion, extraTable = FALSE) {
       cli::cli_abort("Duplicate columns in {.val {name}}.")
     }
     allowed <- schema[[name]]$items$properties
+    if (is.null(allowed)) {
+      # Custom tables infer their columns from the supplied data. Blank
+      # template columns were omitted before JSON nulls were written.
+      populated <- vapply(tables[[name]], function(x) !all(is.na(x)), logical(1))
+      if (any(populated)) {
+        tables[[name]] <- tables[[name]][populated]
+      }
+      next
+    }
     invalid <- setdiff(columns, names(allowed))
-    if (!is.null(allowed) && length(invalid)) {
+    if (length(invalid)) {
       cli::cli_abort("Unknown CDM {cdmVersion} columns in {.val {name}}: {.val {invalid}}.")
     }
   }
