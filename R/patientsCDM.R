@@ -223,9 +223,7 @@ patientsCDM <- function(
   jsonData <- jsonlite::fromJSON(fileName)
 
   # Check for the expected tables in the CDM
-  expectedTables <- spec_cdm_field[[cdmVersion]] %>%
-    dplyr::pull(cdmTableName) %>%
-    unique()
+  expectedTables <- omopgenerics::omopTables(version = cdmVersion)
   currentTables <- names(jsonData)
   nonStandardTables <- setdiff(
     currentTables,
@@ -252,13 +250,11 @@ patientsCDM <- function(
   for (tableName in standardTables) {
     classTable <- class(jsonData[[tableName]])
     if (classTable == "data.frame") {
-      currentCoulumns <- names(jsonData[[tableName]])
-      expectedColumns <- spec_cdm_field[[cdmVersion]] %>%
-        dplyr::filter(cdmTableName == tableName) %>%
-        dplyr::pull(cdmFieldName)
-      jsonData[[tableName]] <- jsonData[[tableName]] %>%
-        select(currentCoulumns[currentCoulumns %in% expectedColumns])
-      patientData <- as.data.frame(jsonData[[tableName]])
+      expectedColumns <- omopgenerics::omopColumns(
+        table = tableName, version = cdmVersion
+      )
+      patientData <- jsonData[[tableName]] %>%
+        select(any_of(expectedColumns))
       DBI::dbAppendTable(conn, tableName, patientData)
     }
   }
