@@ -258,6 +258,16 @@ test_that("Reading sample MIMIC patients CSV files and JSON creation", {
   # unlink(outputPath, recursive = TRUE)
 })
 
+# The demo archive also includes three supplementary vocabulary files and
+# two cohort exports outside the CDM 5.3 patient table specification.
+extractMimicTables <- function(zipFile, path) {
+  files <- utils::unzip(zipFile, list = TRUE)$Name
+  tables <- paste0(omopgenerics::omopTables(version = "5.3"), ".csv")
+  files <- files[basename(dirname(files)) == "1_omop_data_csv" & basename(files) %in% tables]
+  utils::unzip(zipFile, files = files, exdir = path, junkpaths = TRUE)
+  path
+}
+
 test_that("Reading MIMIC patients CSV files and JSON creation", {
   skip_on_cran()
   skip_if_not_installed("readr")
@@ -268,15 +278,7 @@ test_that("Reading MIMIC patients CSV files and JSON creation", {
     overwrite = TRUE
   )
   if (!is.null(pathToZipFile)) {
-    unzip(
-      pathToZipFile,
-      exdir = pathToData
-    )
-    filePath <- file.path(
-      pathToData,
-      "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
-      "1_omop_data_csv"
-    )
+    filePath <- extractMimicTables(pathToZipFile, pathToData)
     outputPath <- withr::local_tempdir()
     testName <- "test"
     cdmVersion <- "5.3"
@@ -308,15 +310,7 @@ test_that("Mimic data Patients to CDM function", {
     overwrite = TRUE
   )
   if (file.exists(pathToZipFile)) {
-    unzip(
-      pathToZipFile,
-      exdir = pathToData
-    )
-    filePath <- file.path(
-      pathToData,
-      "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
-      "1_omop_data_csv"
-    )
+    filePath <- extractMimicTables(pathToZipFile, pathToData)
     outputPath <- withr::local_tempdir()
     testName <- "test"
     readPatients.csv(
@@ -362,15 +356,7 @@ test_that("convert ids function", {
     overwrite = TRUE
   )
   if (!is.null(pathToZipFile)) {
-    unzip(
-      pathToZipFile,
-      exdir = pathToData
-    )
-    filePath <- file.path(
-      pathToData,
-      "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
-      "1_omop_data_csv"
-    )
+    filePath <- extractMimicTables(pathToZipFile, pathToData)
     cdmTables <- fileColumnCheck(
       filePath,
       cdmVersion

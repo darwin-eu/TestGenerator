@@ -13,7 +13,7 @@ readPatients(
 )
 }
 \arguments{
-\item{filePath}{Path to the test patient data in Excel format. The Excel has sheets that represent tables from the OMOP-CDM, e.g. person, drug_exposure, condition_occurrence, etc.}
+\item{filePath}{Path to an Excel workbook, a CSV file or a directory of CSV files.}
 
 \item{testName}{A name of the test population in character.}
 
@@ -21,7 +21,8 @@ readPatients(
 
 \item{cdmVersion}{cdm version, default "5.4".}
 
-\item{extraTable}{Name of non-standard tables to be included in the test CDM.}
+\item{extraTable}{Names of permitted custom tables. FALSE (default) accepts
+only OMOP tables. TRUE is shorthand for "pregnancy".}
 }
 \value{
 A JSON file with sample patients inside the project directory.

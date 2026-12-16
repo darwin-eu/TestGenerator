@@ -39,6 +39,8 @@
 #'   If NULL (default), a unique schema is created automatically. Only used
 #'   when \code{dbms} is not "duckdb".
 #'
+#' @param extraTable Names of permitted custom tables. Defaults to "pregnancy"
+#'   for existing test definitions. Use FALSE to allow only OMOP tables.
 #' @return A CDM reference object with a sample population.
 #' @import dplyr cli
 #' @importFrom DBI dbConnect dbAppendTable dbDisconnect dbExecute
@@ -66,7 +68,8 @@ patientsCDM <- function(
   includeDescendants = TRUE,
   cdmName = NULL,
   dbms = "duckdb",
-  writeSchema = NULL
+  writeSchema = NULL,
+  extraTable = "pregnancy"
 ) {
   checkmate::assertChoice(
     dbms,
@@ -94,7 +97,8 @@ patientsCDM <- function(
       includeDescendants = includeDescendants,
       cdmName = cdmName,
       dbms = dbms,
-      writeSchema = writeSchema
+      writeSchema = writeSchema,
+      extraTable = extraTable
     ))
   }
   if (is.null(pathJson)) {
@@ -147,6 +151,10 @@ patientsCDM <- function(
     testName
   )
   checkmate::assertFileExists(fileName)
+  json <- paste(readLines(fileName, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  validatePatientJson(json, cdmVersion, extraTable, forLoad = TRUE)
+  jsonData <- jsonlite::parse_json(json, simplifyVector = TRUE)
+
   if (!dir.exists(Sys.getenv("TESTGENERATOR_DIR"))) {
     cli::cli_abort(
       "Set the `TESTGENERATOR_DIR` environment variable in your .Renviron file."
@@ -219,10 +227,6 @@ patientsCDM <- function(
     cdmVersion = cdmVersion
   )
 
-  # Read the JSON file into R
-  jsonData <- jsonlite::fromJSON(fileName)
-
-  # Check for the expected tables in the CDM
   expectedTables <- omopgenerics::omopTables(version = cdmVersion)
   currentTables <- names(jsonData)
   nonStandardTables <- setdiff(
@@ -230,7 +234,7 @@ patientsCDM <- function(
     expectedTables
   )
   if (length(nonStandardTables) > 0) {
-    cli::cli_alert_danger(
+    cli::cli_alert_info(
       glue::glue(
         "Non-standard table(s) in test data: {glue::glue_collapse(nonStandardTables, sep = ', ', last = ' and ')}"
       )
@@ -246,20 +250,19 @@ patientsCDM <- function(
     )
   )
 
-  # Check for the expected columns in the CDM
+  missing <- setdiff(standardTables, DBI::dbListTables(conn))
+  if (length(missing)) {
+    CDMConnector::cdmDisconnect(cdm)
+    cli::cli_abort("Tables missing from the empty CDM: {.val {missing}}.")
+  }
   for (tableName in standardTables) {
-    classTable <- class(jsonData[[tableName]])
-    if (classTable == "data.frame") {
-      expectedColumns <- omopgenerics::omopColumns(
-        table = tableName, version = cdmVersion
-      )
-      patientData <- jsonData[[tableName]] %>%
-        select(any_of(expectedColumns))
-      DBI::dbAppendTable(conn, tableName, patientData)
-    }
+    patientData <- jsonData[[tableName]]
+    if (length(patientData) == 0L) next
+    DBI::dbAppendTable(conn, tableName, patientData)
   }
 
   for (tableName in nonStandardTables) {
+    if (length(jsonData[[tableName]]) == 0L) next
     patientData <- as.data.frame(
       jsonData[[tableName]]
     )

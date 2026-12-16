@@ -14,7 +14,8 @@ patientsCDM(
   includeDescendants = TRUE,
   cdmName = NULL,
   dbms = "duckdb",
-  writeSchema = NULL
+  writeSchema = NULL,
+  extraTable = "pregnancy"
 )
 }
 \arguments{
@@ -65,6 +66,9 @@ to set them.}
 \item{writeSchema}{Optional schema name to use on the remote database.
 If NULL (default), a unique schema is created automatically. Only used
 when \code{dbms} is not "duckdb".}
+
+\item{extraTable}{Names of permitted custom tables. Defaults to "pregnancy"
+for existing test definitions. Use FALSE to allow only OMOP tables.}
 }
 \value{
 A CDM reference object with a sample population.
