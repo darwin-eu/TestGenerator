@@ -156,6 +156,19 @@
       ],
       "Hash": "60df6f11cbeffbf9d50ad0852867f6b6"
     },
+    "V8": {
+      "Package": "V8",
+      "Version": "8.0.1",
+      "Source": "Repository",
+      "Repository": "RSPM",
+      "Requirements": [
+        "Rcpp",
+        "curl",
+        "jsonlite",
+        "utils"
+      ],
+      "Hash": "f0301ca7b867eeb5c9b586a9e400729a"
+    },
     "arrow": {
       "Package": "arrow",
       "Version": "23.0.1.2",
@@ -760,6 +773,17 @@
         "methods"
       ],
       "Hash": "b0776f526d36d8bd4a3344a88fe165c4"
+    },
+    "jsonvalidate": {
+      "Package": "jsonvalidate",
+      "Version": "1.5.0",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Requirements": [
+        "R6",
+        "V8"
+      ],
+      "Hash": "c77160564e51d0c82d5834f11fe6783e"
     },
     "knitr": {
       "Package": "knitr",
