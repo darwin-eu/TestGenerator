@@ -9,7 +9,8 @@
   includeDescendants = TRUE,
   cdmName,
   dbms,
-  writeSchema = NULL
+  writeSchema = NULL,
+  extraTable = "pregnancy"
 ) {
 
   n_steps <- 5L
@@ -22,7 +23,8 @@
     cdmVersion = cdmVersion,
     vocabulary = vocabulary,
     cdmName = cdmName,
-    dbms = "duckdb"
+    dbms = "duckdb",
+    extraTable = extraTable
   )
 
   # Track the duckdb file path so we can clean it up later
