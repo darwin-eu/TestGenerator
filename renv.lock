@@ -11,7 +11,7 @@
   "Packages": {
     "CDMConnector": {
       "Package": "CDMConnector",
-      "Version": "2.5.1",
+      "Version": "2.9.0",
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": [
@@ -23,7 +23,7 @@
         "dplyr",
         "generics",
         "glue",
-        "httr",
+        "httr2",
         "jsonlite",
         "lifecycle",
         "methods",
@@ -37,7 +37,7 @@
         "tidyselect",
         "withr"
       ],
-      "Hash": "9ff57da5e073a54363b2706a10524d54"
+      "Hash": "878f6f0fa6b6bea66c53396359b235a0"
     },
     "CodelistGenerator": {
       "Package": "CodelistGenerator",
@@ -866,9 +866,9 @@
     },
     "omopgenerics": {
       "Package": "omopgenerics",
-      "Version": "1.3.7",
+      "Version": "1.4.2",
       "Source": "Repository",
-      "Repository": "https://packagemanager.posit.co/cran/latest",
+      "Repository": "CRAN",
       "Requirements": [
         "R",
         "cli",
@@ -886,7 +886,7 @@
         "tidyr",
         "vctrs"
       ],
-      "Hash": "c6f31ce52da4836378cb9f317d351cbd"
+      "Hash": "d035bd63eb1ddf26886ce8c57cf09d84"
     },
     "openssl": {
       "Package": "openssl",
