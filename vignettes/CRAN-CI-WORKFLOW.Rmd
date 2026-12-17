@@ -68,9 +68,31 @@ successfully for that commit.
 When the release pull request is merged, the private repository prepares a public
 release commit and pushes it to `darwin-eu/TestGenerator`.
 
-This step removes private-only automation files before pushing to the public
-repository. The public repository receives the release-ready package source and
-the public-facing workflows.
+This step includes `cran-comments.md` from the successful preflight for the
+release commit and removes private-only automation files before the public push.
+
+### If GitHub rejects the public push
+
+The `deploy` job uses the `PUBLIC_REPO_TOKEN` Actions secret because the
+built-in `GITHUB_TOKEN` only has access to the private repository.
+
+1. Check the failed push in **Push to Public Repo**. Replace an expired or
+   revoked token. If GitHub refused to update a workflow file, check the
+   token's permissions. The account must be able to push to
+   `darwin-eu/TestGenerator`. For a fine-grained token, select that repository
+   and grant **Contents** and **Workflows** read and write access. For a
+   classic token, use the [`public_repo` and `workflow` scopes](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps).
+   Complete any required organization approval or SSO authorization.
+2. If the token changed, update `PUBLIC_REPO_TOKEN` under **Settings >
+   Secrets and variables > Actions** in `darwin-eu-dev/TestGenerator`.
+   For an organization secret, update it there and verify that the private
+   repository has access. Never put the token in a commit or log.
+3. Before retrying, verify that private `main` still points to the release
+   PR's merge commit. The job stops if it has moved. **The job force-pushes
+   to public `main`.** Check for public commits that would be lost and
+   reconcile any changes you need to keep before rerunning `deploy`.
+4. After the job succeeds, verify the package version and `cran-comments.md`
+   on public `main` before proceeding to Step 5.
 
 ## Step 5: submit from `darwin-eu/TestGenerator`
 
@@ -78,7 +100,7 @@ The public repository contains the `Submit to CRAN` workflow. This workflow is
 manual-only. A maintainer should trigger it from `darwin-eu/TestGenerator` when
 the release is ready to submit.
 
-The workflow prepares `cran-comments.md`, submits the package to CRAN, and then
+The workflow submits the package with the committed `cran-comments.md` and then
 creates the GitHub release tag if it does not already exist.
 
 ## Step 6: monitor the CRAN submission

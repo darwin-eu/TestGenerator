@@ -1,22 +1,10 @@
-## R CMD check results
+## R CMD check
 
-0 errors | 0 warnings | 1 note
+TestGenerator 0.9.0 passed the GitHub CRAN preflight with
+0 errors, 0 warnings and 0 notes.
 
-* Checking for future file timestamps:
-  unable to verify current time
+## Reverse dependency check
 
-## revdepcheck results
-
-We checked 0 reverse dependencies, comparing R CMD check results across CRAN and dev versions of this package.
-
- * We saw 0 new problems
- * We failed to check 0 packages
-
-## Automated GitHub Actions (2026-05-16)
-- devtools::spell_check() passed
-- urlchecker::url_check() passed
-- devtools::check(remote = TRUE, manual = TRUE) passed
-- devtools::check_win_devel() submitted
-- rhub::check_for_cran() completed
-- revdepcheck::revdep_check() completed
-- Package size verified < 5MB
+We checked PatientGenerator 0.2.5 against TestGenerator 0.8.0 and 0.9.0.
+Both checks had 0 errors, 0 warnings and the same existing NOTE about
+the openxlsx and readxl imports. This release introduced no new problems.

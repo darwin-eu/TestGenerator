@@ -78,14 +78,29 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Download verified CRAN comments
+        uses: actions/download-artifact@v4
+        with:
+          name: cran-comments
+          run-id: ${{ needs.require-cran-release-check.outputs.cran-release-check-run-id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/cran-comments
+
       - name: Push to Public Repository
         env:
           API_TOKEN_GITHUB: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
         run: |
           if [ -z "${API_TOKEN_GITHUB}" ]; then
             echo "PUBLIC_REPO_TOKEN secret is not set"
             exit 1
           fi
+
+          if [ "$(git rev-parse HEAD)" != "$MERGE_SHA" ]; then
+            echo "Private main has moved past the merge associated with these CRAN comments."
+            exit 1
+          fi
+          cp "$RUNNER_TEMP/cran-comments/cran-comments.md" cran-comments.md
 
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
@@ -97,7 +112,7 @@ jobs:
             vignettes/CRAN-CI-WORKFLOW.Rmd \
             vignettes/CRAN-CI-WORKFLOW.md
           sed -i '/      - CRAN-CI-WORKFLOW/d' _pkgdown.yml
-          git add _pkgdown.yml
+          git add _pkgdown.yml cran-comments.md
           git commit -m "chore: prepare public release" \
             -m "Source-Repository: darwin-eu-dev/TestGenerator" \
             -m "Source-Branch: develop"
