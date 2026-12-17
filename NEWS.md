@@ -1,3 +1,19 @@
+# TestGenerator 0.9.1
+
+* `downloadTestData()` reports unavailable or invalid MIMIC-IV archives and preserves cached data. The CRAN tests run without PhysioNet.
+
+* `patientsCDM()` exposes CDM 5.4 episodes and event links and preserves `note_nlp` offsets.
+
+* TestGenerator validates Excel, CSV and JSON data against the selected CDM version while allowing partial records and null values.
+
+* `readPatients()` accepts individual CSV files and directories. CSV imports retain sparse numeric values.
+
+* `extraTable` accepts named custom tables during import and CDM loading.
+
+* Example workbooks use CDM 5.4 fields and preserve ICU visit data.
+
+* CRAN submissions include the package and reverse dependency results from the release checks.
+
 # TestGenerator 0.9.0
 
 * `patientsCDM()` gains `keepConcepts` and `includeDescendants` to keep extra concepts (e.g. the concept sets of the cohorts under test) when the vocabulary is trimmed for remote databases. Concepts are resolved with `omopgenerics::validateConceptSetArgument()` against the full vocabulary, and their descendants, ancestors and "Maps to" targets are kept. The micro-population JSON is not modified.

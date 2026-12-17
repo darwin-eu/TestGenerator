@@ -9,11 +9,12 @@ readPatients.csv(
   testName = "test",
   outputPath = NULL,
   cdmVersion = "5.4",
-  reduceLargeIds = FALSE
+  reduceLargeIds = FALSE,
+  extraTable = FALSE
 )
 }
 \arguments{
-\item{filePath}{Path to the test patient data in CSV format. Multiple CSV files representing tables from the OMOP-CDM must be provided, e.g. person.csv, drug_exposure.csv, condition_occurrence.csv, etc.}
+\item{filePath}{Path to a CSV file or directory of CSV files, one per OMOP table.}
 
 \item{testName}{Name for the test population file in character.}
 
@@ -22,6 +23,9 @@ readPatients.csv(
 \item{cdmVersion}{cdm version, default "5.4".}
 
 \item{reduceLargeIds}{Reduces the length of very long ids generally in int64 format, such as those found in the MIMIC-IV database.}
+
+\item{extraTable}{Names of permitted custom tables. FALSE (default) accepts
+only OMOP tables. TRUE is shorthand for "pregnancy".}
 }
 \value{
 A JSON file with sample patients inside the project directory.

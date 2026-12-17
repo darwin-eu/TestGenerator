@@ -258,43 +258,40 @@ test_that("Reading sample MIMIC patients CSV files and JSON creation", {
   # unlink(outputPath, recursive = TRUE)
 })
 
+# The demo archive also includes three supplementary vocabulary files and
+# two cohort exports outside the CDM 5.3 patient table specification.
+extractMimicTables <- function(path) {
+  zipFile <- downloadTestData("mimicIV", path)
+  skip_if(is.null(zipFile), "MIMIC-IV demo unavailable from PhysioNet")
+  files <- utils::unzip(zipFile, list = TRUE)$Name
+  tables <- paste0(omopgenerics::omopTables(version = "5.3"), ".csv")
+  files <- files[basename(dirname(files)) == "1_omop_data_csv" & basename(files) %in% tables]
+  utils::unzip(zipFile, files = files, exdir = path, junkpaths = TRUE)
+  path
+}
+
 test_that("Reading MIMIC patients CSV files and JSON creation", {
   skip_on_cran()
   skip_if_not_installed("readr")
   pathToData <- withr::local_tempdir()
-  pathToZipFile <- downloadTestData(
-    datasetName = "mimicIV",
-    pathToData = pathToData,
-    overwrite = TRUE
+  filePath <- extractMimicTables(pathToData)
+  outputPath <- withr::local_tempdir()
+  testName <- "test"
+  cdmVersion <- "5.3"
+  readPatients.csv(
+    filePath = filePath,
+    testName = testName,
+    outputPath = outputPath,
+    cdmVersion = cdmVersion
   )
-  if (!is.null(pathToZipFile)) {
-    unzip(
-      pathToZipFile,
-      exdir = pathToData
-    )
-    filePath <- file.path(
-      pathToData,
-      "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
-      "1_omop_data_csv"
-    )
-    outputPath <- withr::local_tempdir()
-    testName <- "test"
-    cdmVersion <- "5.3"
-    readPatients.csv(
-      filePath = filePath,
-      testName = testName,
-      outputPath = outputPath,
-      cdmVersion = cdmVersion
-    )
-    expect_true(
-      file.exists(
-        file.path(
-          outputPath,
-          "test.json"
-        )
+  expect_true(
+    file.exists(
+      file.path(
+        outputPath,
+        "test.json"
       )
     )
-  }
+  )
 })
 
 test_that("Mimic data Patients to CDM function", {
@@ -302,87 +299,44 @@ test_that("Mimic data Patients to CDM function", {
   skip_if_not_installed("readr")
   pathToData <- withr::local_tempdir()
   cdmVersion <- "5.3"
-  pathToZipFile <- downloadTestData(
-    datasetName = "mimicIV",
-    pathToData = pathToData,
-    overwrite = TRUE
+  filePath <- extractMimicTables(pathToData)
+  outputPath <- withr::local_tempdir()
+  testName <- "test"
+  readPatients.csv(
+    filePath = filePath,
+    testName = testName,
+    outputPath = outputPath,
+    cdmVersion = cdmVersion,
+    reduceLargeIds = TRUE
   )
-  if (file.exists(pathToZipFile)) {
-    unzip(
-      pathToZipFile,
-      exdir = pathToData
-    )
-    filePath <- file.path(
-      pathToData,
-      "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
-      "1_omop_data_csv"
-    )
-    outputPath <- withr::local_tempdir()
-    testName <- "test"
-    readPatients.csv(
-      filePath = filePath,
-      testName = testName,
-      outputPath = outputPath,
-      cdmVersion = cdmVersion,
-      reduceLargeIds = TRUE
-    )
-    cdmName <- "myCDM"
-    cdm <- TestGenerator::patientsCDM(
-      pathJson = outputPath,
-      testName = "test",
-      cdmName = cdmName,
-      cdmVersion = "5.3"
-    )
-    withr::defer(CDMConnector::cdmDisconnect(cdm))
-    expect_equal(
-      class(cdm),
-      "cdm_reference"
-    )
-    number_persons <- cdm[["person"]] %>%
-      dplyr::pull(person_id) %>%
-      length()
-    expect_equal(
-      number_persons,
-      100
-    )
-    expect_equal(
-      CDMConnector::cdmName(cdm),
-      cdmName
-    )
-  }
+  cdmName <- "myCDM"
+  cdm <- TestGenerator::patientsCDM(
+    pathJson = outputPath,
+    testName = "test",
+    cdmName = cdmName,
+    cdmVersion = "5.3"
+  )
+  withr::defer(CDMConnector::cdmDisconnect(cdm))
+  expect_equal(
+    class(cdm),
+    "cdm_reference"
+  )
+  number_persons <- cdm[["person"]] %>%
+    dplyr::pull(person_id) %>%
+    length()
+  expect_equal(
+    number_persons,
+    100
+  )
+  expect_equal(
+    CDMConnector::cdmName(cdm),
+    cdmName
+  )
 })
 
-test_that("convert ids function", {
-  skip_if_not_installed("readr")
-  pathToData <- withr::local_tempdir()
-  cdmVersion <- "5.3"
-  pathToZipFile <- downloadTestData(
-    datasetName = "mimicIV",
-    pathToData = pathToData,
-    overwrite = TRUE
+test_that("convertIds assigns sequential IDs when the first nine digits collide", {
+  tables <- list(
+    measurement = data.frame(measurement_id = c(12345678901, 12345678902, 98765432101))
   )
-  if (!is.null(pathToZipFile)) {
-    unzip(
-      pathToZipFile,
-      exdir = pathToData
-    )
-    filePath <- file.path(
-      pathToData,
-      "mimic-iv-demo-data-in-the-omop-common-data-model-0.9",
-      "1_omop_data_csv"
-    )
-    cdmTables <- fileColumnCheck(
-      filePath,
-      cdmVersion
-    )
-    cdmTables <- convertIds(
-      cdmTables
-    )
-    measurement_ids <- cdmTables$measurement %>%
-      pull(measurement_id)
-    expect_equal(
-      measurement_ids,
-      seq(1, length(measurement_ids))
-    )
-  }
+  expect_equal(convertIds(tables)$measurement$measurement_id, 1:3)
 })

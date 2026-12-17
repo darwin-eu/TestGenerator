@@ -21,7 +21,8 @@ readPatients.xl(
 
 \item{cdmVersion}{cdm version, default "5.4".}
 
-\item{extraTable}{TRUE or FALSE. If TRUE, non-standard tables will be included in the test CDM.}
+\item{extraTable}{Names of permitted custom tables. FALSE (default) accepts
+only OMOP tables. TRUE is shorthand for "pregnancy".}
 }
 \value{
 A directory with the test JSON files with sample patients inside the project directory.
