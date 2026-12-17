@@ -125,7 +125,14 @@ jobs:
         shell: Rscript {0}
         run: |
           Sys.setenv(TESTGENERATOR_DIR = tempdir())
-          devtools::check(remote = TRUE, manual = TRUE)
+          check <- devtools::check(remote = TRUE, manual = TRUE)
+          writeLines(c(
+            "## R CMD check", "",
+            sprintf("%s %s had %d errors, %d warnings and %d notes.",
+                    check$package, check$version, length(check$errors),
+                    length(check$warnings), length(check$notes)),
+            check$errors, check$warnings, check$notes
+          ), "cran-comments.md")
 
       - name: Reverse Dependency Check
         shell: Rscript {0}
@@ -157,18 +164,33 @@ jobs:
           fi
           echo "Package size is within CRAN limits."
 
-      - name: Initialize/Update CRAN Comments
+      - name: Record reverse dependency results in CRAN comments
+        shell: Rscript {0}
         run: |
-          Rscript -e "usethis::use_cran_comments()"
-          echo -e "\n## Automated GitHub Actions ($(date +'%Y-%m-%d'))" >> cran-comments.md
-          echo "- devtools::spell_check() passed" >> cran-comments.md
-          echo "- urlchecker::url_check() passed" >> cran-comments.md
-          echo "- devtools::check(remote = TRUE, manual = TRUE) passed" >> cran-comments.md
-          echo "- revdepcheck::revdep_check() completed" >> cran-comments.md
-          echo "- Package size verified < 5MB" >> cran-comments.md
+          comparisons <- revdepcheck::revdep_summary()
+          report <- c("", "## Reverse dependency check", "",
+                      sprintf("Reverse dependencies checked: %d", length(comparisons)))
+          for (comparison in comparisons) {
+            if (!inherits(comparison, "rcmdcheck_comparison") ||
+                !comparison$status %in% c("+", "-")) {
+              stop("Incomplete reverse dependency check for ", comparison$package)
+            }
+            checks <- list("CRAN" = comparison$old[[1]], "Release candidate" = comparison$new)
+            report <- c(report, "", paste(comparison$new$package, comparison$new$version), "",
+                        "| TestGenerator | Errors | Warnings | Notes |", "| --- | ---: | ---: | ---: |")
+            for (label in names(checks)) {
+              check <- checks[[label]]
+              report <- c(report, sprintf("| %s | %d | %d | %d |", label,
+                                          length(check$errors), length(check$warnings), length(check$notes)))
+            }
+            report <- c(report, "", sprintf("New check findings: %d", sum(comparison$cmp$change == 1)),
+                        comparison$new$errors, comparison$new$warnings, comparison$new$notes)
+          }
+          cat(report, file = "cran-comments.md", sep = "\n", append = TRUE)
 
       - name: Upload CRAN Comments
         uses: actions/upload-artifact@v4
         with:
           name: cran-comments
           path: cran-comments.md
+          if-no-files-found: error

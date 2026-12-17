@@ -5,7 +5,9 @@
 #' @param pathToData The path where the test data will be stored
 #' @param overwrite Control whether the existing archive file will be overwritten should it already exist.
 #' @return
-#' Invisibly returns the destination if the download was successful.
+#' Invisibly returns the archive path on success or `NULL` if an existing
+#' archive was kept. If the optional MIMIC-IV demo is unavailable or its
+#' archive is invalid, reports the problem and invisibly returns `NULL`.
 #'
 #' @importFrom utils download.file
 #'
@@ -49,29 +51,44 @@ downloadTestData <- function(
     dir.create(
       pathToData,
       recursive = TRUE
-      )
-    }
-  if (datasetName == "mimicIV") {
-    remoteResource <- "https://physionet.org/static/published-projects/mimic-iv-demo-omop/mimic-iv-demo-data-in-the-omop-common-data-model-0.9.zip"
-  } else {
-    remoteResource <- glue::glue(
-      "https://testgeneratordata.blob.core.windows.net/testgenerator-data/{datasetName}.zip"
     )
   }
 
   tempZip <- tempfile(tmpdir = pathToData, fileext = ".zip")
   on.exit(unlink(tempZip), add = TRUE)
 
-  status <- withr::with_options(
-    list(timeout = 1000000),
-    download.file(
-      url = remoteResource,
-      destfile = tempZip,
-      mode = "wb"
+  if (datasetName == "mimicIV") {
+    remoteResource <- "https://physionet.org/static/published-projects/mimic-iv-demo-omop/mimic-iv-demo-data-in-the-omop-common-data-model-0.9.zip"
+    withr::local_options(list(timeout = max(300, getOption("timeout"))))
+
+    # PhysioNet can interrupt a transfer even after returning HTTP 200.
+    problem <- tryCatch({
+      status <- download.file(url = remoteResource, destfile = tempZip, mode = "wb")
+      if (status != 0L) {
+        stop("Download returned status ", status, ".")
+      }
+      files <- utils::unzip(tempZip, list = TRUE)
+      dataFiles <- basename(dirname(files$Name)) == "1_omop_data_csv" & files$Length > 0
+      if (!all(c("person.csv", "measurement.csv") %in% basename(files$Name[dataFiles]))) {
+        stop("The archive is missing the expected patient or measurement data.")
+      }
+      NULL
+    }, warning = conditionMessage, error = conditionMessage)
+    if (!is.null(problem)) {
+      rlang::inform(paste("Could not download mimicIV from PhysioNet:", problem))
+      return(invisible(NULL))
+    }
+  } else {
+    remoteResource <- glue::glue(
+      "https://testgeneratordata.blob.core.windows.net/testgenerator-data/{datasetName}.zip"
     )
-  )
-  if (status != 0L) {
-    cli::cli_abort("Failed to download {datasetName} from {remoteResource}.")
+    status <- withr::with_options(
+      list(timeout = 1000000),
+      download.file(url = remoteResource, destfile = tempZip, mode = "wb")
+    )
+    if (status != 0L) {
+      cli::cli_abort("Failed to download {datasetName} from {remoteResource}.")
+    }
   }
 
   fs::file_move(tempZip, zipFilePath)
