@@ -11,7 +11,8 @@ readPatients.csv(
   testName = "test",
   outputPath = NULL,
   cdmVersion = "5.4",
-  reduceLargeIds = FALSE
+  reduceLargeIds = FALSE,
+  extraTable = FALSE
 )
 ```
 
@@ -19,9 +20,7 @@ readPatients.csv(
 
 - filePath:
 
-  Path to the test patient data in CSV format. Multiple CSV files
-  representing tables from the OMOP-CDM must be provided, e.g.
-  person.csv, drug_exposure.csv, condition_occurrence.csv, etc.
+  Path to a CSV file or directory of CSV files, one per OMOP table.
 
 - testName:
 
@@ -40,6 +39,11 @@ readPatients.csv(
 
   Reduces the length of very long ids generally in int64 format, such as
   those found in the MIMIC-IV database.
+
+- extraTable:
+
+  Names of permitted custom tables. FALSE (default) accepts only OMOP
+  tables. TRUE is shorthand for "pregnancy".
 
 ## Value
 

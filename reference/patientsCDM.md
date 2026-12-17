@@ -15,7 +15,8 @@ patientsCDM(
   includeDescendants = TRUE,
   cdmName = NULL,
   dbms = "duckdb",
-  writeSchema = NULL
+  writeSchema = NULL,
+  extraTable = "pregnancy"
 )
 ```
 
@@ -90,6 +91,11 @@ patientsCDM(
   Optional schema name to use on the remote database. If NULL (default),
   a unique schema is created automatically. Only used when `dbms` is not
   "duckdb".
+
+- extraTable:
+
+  Names of permitted custom tables. Defaults to "pregnancy" for existing
+  test definitions. Use FALSE to allow only OMOP tables.
 
 ## Value
 

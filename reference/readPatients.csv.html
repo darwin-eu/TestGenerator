@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">TestGenerator</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,7 +51,8 @@
 <span>  testName <span class="op">=</span> <span class="st">"test"</span>,</span>
 <span>  outputPath <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  cdmVersion <span class="op">=</span> <span class="st">"5.4"</span>,</span>
-<span>  reduceLargeIds <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  reduceLargeIds <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  extraTable <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -60,7 +61,7 @@
 
 
 <dl><dt id="arg-filepath">filePath<a class="anchor" aria-label="anchor" href="#arg-filepath"></a></dt>
-<dd><p>Path to the test patient data in CSV format. Multiple CSV files representing tables from the OMOP-CDM must be provided, e.g. person.csv, drug_exposure.csv, condition_occurrence.csv, etc.</p></dd>
+<dd><p>Path to a CSV file or directory of CSV files, one per OMOP table.</p></dd>
 
 
 <dt id="arg-testname">testName<a class="anchor" aria-label="anchor" href="#arg-testname"></a></dt>
@@ -77,6 +78,11 @@
 
 <dt id="arg-reducelargeids">reduceLargeIds<a class="anchor" aria-label="anchor" href="#arg-reducelargeids"></a></dt>
 <dd><p>Reduces the length of very long ids generally in int64 format, such as those found in the MIMIC-IV database.</p></dd>
+
+
+<dt id="arg-extratable">extraTable<a class="anchor" aria-label="anchor" href="#arg-extratable"></a></dt>
+<dd><p>Names of permitted custom tables. FALSE (default) accepts
+only OMOP tables. TRUE is shorthand for "pregnancy".</p></dd>
 
 </dl></div>
     <div class="section level2">

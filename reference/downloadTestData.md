@@ -30,7 +30,9 @@ downloadTestData(
 
 ## Value
 
-Invisibly returns the destination if the download was successful.
+Invisibly returns the archive path on success or \`NULL\` if an existing
+archive was kept. If the optional MIMIC-IV demo is unavailable or its
+archive is invalid, reports the problem and invisibly returns \`NULL\`.
 
 ## Examples
 

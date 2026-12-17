@@ -1,5 +1,30 @@
 # Changelog
 
+## TestGenerator 0.9.1
+
+- [`downloadTestData()`](https://darwin-eu.github.io/TestGenerator/reference/downloadTestData.md)
+  reports unavailable or invalid MIMIC-IV archives and preserves cached
+  data. The CRAN tests run without PhysioNet.
+
+- [`patientsCDM()`](https://darwin-eu.github.io/TestGenerator/reference/patientsCDM.md)
+  exposes CDM 5.4 episodes and event links and preserves `note_nlp`
+  offsets.
+
+- TestGenerator validates Excel, CSV and JSON data against the selected
+  CDM version while allowing partial records and null values.
+
+- [`readPatients()`](https://darwin-eu.github.io/TestGenerator/reference/readPatients.md)
+  accepts individual CSV files and directories. CSV imports retain
+  sparse numeric values.
+
+- `extraTable` accepts named custom tables during import and CDM
+  loading.
+
+- Example workbooks use CDM 5.4 fields and preserve ICU visit data.
+
+- CRAN submissions include the package and reverse dependency results
+  from the release checks.
+
 ## TestGenerator 0.9.0
 
 CRAN release: 2026-12-12

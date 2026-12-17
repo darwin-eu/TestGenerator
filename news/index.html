@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">TestGenerator</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,16 @@
       <small>Source: <a href="https://github.com/darwin-eu/TestGenerator/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.1" id="testgenerator-091">TestGenerator 0.9.1<a class="anchor" aria-label="anchor" href="#testgenerator-091"></a></h2>
+<ul><li><p><code><a href="../reference/downloadTestData.html">downloadTestData()</a></code> reports unavailable or invalid MIMIC-IV archives and preserves cached data. The CRAN tests run without PhysioNet.</p></li>
+<li><p><code><a href="../reference/patientsCDM.html">patientsCDM()</a></code> exposes CDM 5.4 episodes and event links and preserves <code>note_nlp</code> offsets.</p></li>
+<li><p>TestGenerator validates Excel, CSV and JSON data against the selected CDM version while allowing partial records and null values.</p></li>
+<li><p><code><a href="../reference/readPatients.html">readPatients()</a></code> accepts individual CSV files and directories. CSV imports retain sparse numeric values.</p></li>
+<li><p><code>extraTable</code> accepts named custom tables during import and CDM loading.</p></li>
+<li><p>Example workbooks use CDM 5.4 fields and preserve ICU visit data.</p></li>
+<li><p>CRAN submissions include the package and reverse dependency results from the release checks.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.9.0" id="testgenerator-090">TestGenerator 0.9.0<a class="anchor" aria-label="anchor" href="#testgenerator-090"></a></h2><p class="text-muted">CRAN release: 2026-12-12</p>
 <ul><li><p><code><a href="../reference/patientsCDM.html">patientsCDM()</a></code> gains <code>keepConcepts</code> and <code>includeDescendants</code> to keep extra concepts (e.g. the concept sets of the cohorts under test) when the vocabulary is trimmed for remote databases. Concepts are resolved with <code><a href="https://darwin-eu.github.io/omopgenerics/reference/validateConceptSetArgument.html" class="external-link">omopgenerics::validateConceptSetArgument()</a></code> against the full vocabulary, and their descendants, ancestors and “Maps to” targets are kept. The micro-population JSON is not modified.</p></li>

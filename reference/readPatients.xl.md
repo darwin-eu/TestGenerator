@@ -38,8 +38,8 @@ readPatients.xl(
 
 - extraTable:
 
-  TRUE or FALSE. If TRUE, non-standard tables will be included in the
-  test CDM.
+  Names of permitted custom tables. FALSE (default) accepts only OMOP
+  tables. TRUE is shorthand for "pregnancy".
 
 ## Value
 
@@ -51,6 +51,5 @@ project directory.
 ``` r
 filePath <- system.file("extdata", "testPatientsRSV.xlsx", package = "TestGenerator")
 readPatients.xl(filePath = filePath, outputPath = tempdir())
-#> ✔ All tables are valid
 #> ✔ Unit Test Definition Created Successfully: 'test'
 ```

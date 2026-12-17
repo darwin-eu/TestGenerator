@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">TestGenerator</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.9.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,7 +56,8 @@
 <span>  includeDescendants <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  cdmName <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  dbms <span class="op">=</span> <span class="st">"duckdb"</span>,</span>
-<span>  writeSchema <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  writeSchema <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  extraTable <span class="op">=</span> <span class="st">"pregnancy"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -130,6 +131,11 @@ to set them.</p></dd>
 <dd><p>Optional schema name to use on the remote database.
 If NULL (default), a unique schema is created automatically. Only used
 when <code>dbms</code> is not "duckdb".</p></dd>
+
+
+<dt id="arg-extratable">extraTable<a class="anchor" aria-label="anchor" href="#arg-extratable"></a></dt>
+<dd><p>Names of permitted custom tables. Defaults to "pregnancy"
+for existing test definitions. Use FALSE to allow only OMOP tables.</p></dd>
 
 </dl></div>
     <div class="section level2">
