@@ -10,4 +10,3 @@ articles:
       - remoteDatabases
       - setup-docker-container
       - githubActions
-      - CRAN-CI-WORKFLOW
